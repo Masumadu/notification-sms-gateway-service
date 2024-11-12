@@ -1,15 +1,13 @@
-from amqp import exceptions as amqp_exc
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from kombu import exceptions as kombu_exc
 
 from app.constants import SMS_BATCH_SIZE
 from app.core.exceptions import AppException, HTTPException
-from app.core.service_interfaces import SmsData
-from app.models import RecipientModel
+from app.producer import publish_to_kafka
 from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
 from app.services import RedisService
 from app.utils import http_request_with_exc_handler, load_in_batches, remove_none_fields
+from config import settings
 
 
 class SmsController:
@@ -74,50 +72,26 @@ class SmsController:
             }
         )
 
-    # noinspection PyMethodMayBeStatic
     def create_task(
         self, obj_data: dict, sms_id: str, auth_user: dict, odoo: bool = False
     ):
-        from app.tasks import sms_task
-
-        user_id = auth_user.get("id")
-        bulk_recipients = obj_data.get("recipients")
-        for batch in load_in_batches(data=bulk_recipients, size=SMS_BATCH_SIZE):
-            try:
-                task = self.sms_task_repository.create(
-                    obj_in={
-                        "sms_id": sms_id,
-                        "total_recipients": len(batch),
-                        "created_by": user_id,
-                        "updated_by": user_id,
-                    }
-                )
-                RecipientModel.bulk_insert(str(task.id), batch, user_id, odoo)
-                sms_task(
-                    sms_data=SmsData(
-                        sender=obj_data.get("sender"),
-                        recipients=batch,
-                        message=obj_data.get("message"),
-                        type_=obj_data.get("type"),
-                        webhook_url=obj_data.get("webhook_url"),
-                        odoo_format=odoo,
-                    ),
-                    user_id=user_id,
-                    task_name="send_sms_task",
-                    task_id=str(task.id),
-                    queue=self.message_queue(auth_user, obj_data.get("type")),
-                )
-                self.sms_task_repository.update_by_id(
-                    obj_id=task.id, obj_in={"status": "successful"}
-                )
-                self.sms_repository.update_by_id(
-                    obj_id=sms_id, obj_in={"status": "successful"}
-                )
-            except (kombu_exc.KombuError, amqp_exc.AMQPError) as exc:
-                raise AppException.InternalServerException(
-                    error_message=f"CeleryBrokerError({exc})",
-                    context=f"CeleryBrokerError({exc})",
-                )
+        recipients = obj_data.get("recipients")
+        for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
+            publish_to_kafka(
+                settings.kafka_message_topic,
+                {
+                    "id": sms_id,
+                    "sender": obj_data.get("sender"),
+                    "recipients": batch,
+                    "message": obj_data.get("message"),
+                    "type": obj_data.get("type"),
+                    "webhook_url": obj_data.get("webhook_url"),
+                    "odoo_format": odoo,
+                    "user_id": auth_user.get("id"),
+                    "queue_name": self.message_queue(auth_user, obj_data.get("type")),
+                },
+            )
+        self.sms_repository.update_by_id(obj_id=sms_id, obj_in={"status": "successful"})
         return None
 
     # noinspection PyMethodMayBeStatic

@@ -35,6 +35,13 @@ class BaseConfig(BaseSettings):
     # inter service http request
     internal_service_ssl: str = True
     user_service_base_url: str = ""
+    # kafka configuration
+    kafka_bootstrap_servers: str = ""
+    kafka_server_username: str = ""
+    kafka_server_password: str = ""
+    kafka_message_topic: str = ""
+    kafka_subscriptions: str = ""
+    kafka_consumer_group: str = ""
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa

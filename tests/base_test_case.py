@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import constants, init_celery
-from app.controllers.v1 import SmsController
+from app.controllers.v1 import SmsController, SmsTaskController
 from app.core.database import Base, engine, get_db_session
 from app.models import RecipientModel, SmsModel, SmsTaskModel
 from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
@@ -61,6 +61,10 @@ class BaseTestCase(MockSideEffects):
             recipient_repository=self.recipient_repository,
             redis_service=redis_instance,
         )
+        self.sms_task_controller = SmsTaskController(
+            sms_repository=self.sms_repository,
+            sms_task_repository=self.sms_task_repository,
+        )
 
     def setup_patches(self, mocker, **kwargs):
         self.redis = mocker.patch(
@@ -73,3 +77,4 @@ class BaseTestCase(MockSideEffects):
         )
         mocker.patch("app.core.log.MailHandler.send_mail")
         mocker.patch("app.celery_app.celery.send_task")
+        mocker.patch("app.controllers.v1.sms_controller.publish_to_kafka")
