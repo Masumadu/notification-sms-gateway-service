@@ -4,7 +4,7 @@ import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 
-from app import constants, init_celery
+from app import constants
 from app.controllers.v1 import SmsController, SmsTaskController
 from app.core.database import Base, engine, get_db_session
 from app.models import RecipientModel, SmsModel, SmsTaskModel
@@ -29,9 +29,6 @@ class BaseTestCase(MockSideEffects):
         self.instantiate_classes(redis_instance=self.redis)
         yield test_client
         Base.metadata.drop_all(bind=engine)
-
-    def init_celery(self):
-        return init_celery()
 
     def setup_test_data(self):
         Base.metadata.create_all(bind=engine)
@@ -76,5 +73,5 @@ class BaseTestCase(MockSideEffects):
             return_value=self.mock_decode_token(str(self.sms_model.user_id)),
         )
         mocker.patch("app.core.log.MailHandler.send_mail")
-        mocker.patch("app.celery_app.celery.send_task")
         mocker.patch("app.controllers.v1.sms_controller.publish_to_kafka")
+        mocker.patch("app.controllers.v1.sms_task_controller.publish_to_kafka")

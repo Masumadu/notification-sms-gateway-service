@@ -19,8 +19,6 @@ class BaseConfig(BaseSettings):
     db_uri: str = ""
     # redis config
     redis_uri: str = ""
-    # rabbitmq config
-    rmq_uri: str = ""
     # reminder: mail server config
     mail_server: str = ""
     mail_server_port: str = ""
@@ -39,7 +37,6 @@ class BaseConfig(BaseSettings):
     kafka_bootstrap_servers: str = ""
     kafka_server_username: str = ""
     kafka_server_password: str = ""
-    kafka_message_topic: str = ""
     kafka_subscriptions: str = ""
     kafka_consumer_group: str = ""
 

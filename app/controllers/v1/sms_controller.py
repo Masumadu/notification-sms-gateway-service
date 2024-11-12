@@ -7,7 +7,6 @@ from app.producer import publish_to_kafka
 from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
 from app.services import RedisService
 from app.utils import http_request_with_exc_handler, load_in_batches, remove_none_fields
-from config import settings
 
 
 class SmsController:
@@ -78,7 +77,7 @@ class SmsController:
         recipients = obj_data.get("recipients")
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             publish_to_kafka(
-                settings.kafka_message_topic,
+                "SMS_REQUEST",
                 {
                     "id": sms_id,
                     "sender": obj_data.get("sender"),

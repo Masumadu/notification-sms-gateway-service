@@ -2,8 +2,7 @@ import os
 
 from app import constants, create_app
 
-config_env = os.getenv("FASTAPI_CONFIG")
 assert (
-    config_env != constants.TESTING_ENVIRONMENT
-), "set FASTAPI_CONFIG=development|uat|production"
+    os.getenv("APP_ENV") != constants.TESTING_ENVIRONMENT
+), "set APP_ENV=development|uat|production"
 app = create_app()
