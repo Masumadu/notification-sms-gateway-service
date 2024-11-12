@@ -1,12 +1,9 @@
 from logging.config import dictConfig
 from pathlib import Path
 
-import redis.asyncio as redis
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
-from fastapi_limiter import FastAPILimiter
 from fastapi_pagination import add_pagination
 from quantum_notify_auth import QuantumNotifyAuth, jwt_apikey_auth
 from sqlalchemy.exc import DBAPIError
@@ -17,7 +14,6 @@ from app.core.exceptions import AppException, AppExceptionCase, app_exception_ha
 from app.core.extensions import celery
 from app.core.log import log_config
 from app.services import RedisService
-from app.utils import rate_limit_identifier
 from config import settings
 
 APP_ROOT = Path(__file__).parent.parent
@@ -26,26 +22,20 @@ APP_ROOT = Path(__file__).parent.parent
 def create_app(**kwargs):
     dictConfig(log_config())
     app = FastAPI(
-        title="Quantum Notification Sms Service",
+        title=settings.app_name,
         description="service for sending sms",
-        version="0.0.1",
-        docs_url="/sms/",
-        openapi_url="/sms/openapi.json",
+        version="1.0.0",
         dependencies=[Depends(jwt_apikey_auth)],
     )
     register_api_routers(app)
     register_middlewares(app)
     register_extensions(app)
-    configure_rate_limiter(app, rate_limit_backend=kwargs.get("rate_limit_backend"))
+    register_event(app)
     return app
 
 
 def register_api_routers(app: FastAPI):
     api.init_api_v1(app)
-
-    @app.get("/", include_in_schema=False)
-    def index():
-        return RedirectResponse("/sms/")
 
     return None
 
@@ -92,21 +82,9 @@ def init_celery():
     return celery
 
 
-def configure_rate_limiter(app, rate_limit_backend=None):
-    rate_limit_backend = (
-        redis.from_url(
-            f"redis://:{settings.redis_password}@{settings.redis_server}:{settings.redis_port}",
-            encoding="utf-8",
-            decode_responses=True,
-        )
-        if not rate_limit_backend
-        else rate_limit_backend
-    )
-
+def register_event(app):
     @app.on_event("startup")
     async def startup():
-        await FastAPILimiter.init(
-            redis=rate_limit_backend, identifier=rate_limit_identifier
-        )
+        pass
 
     return None

@@ -1,11 +1,6 @@
 import json
 
-from app.constants import (
-    BULK_SMS_TRACKER,
-    DELIVERY_TRACKER,
-    PROVIDER_TRACKER,
-    SINGLE_SMS_TRACKER,
-)
+from app.constants import DELIVERY_TRACKER, PROVIDER_TRACKER, SINGLE_SMS_TRACKER
 from config import settings
 
 
@@ -17,28 +12,15 @@ def cache_sms_record(redis_instance, id_, user_id, data):
         "message": data.get("message"),
         "type": data.get("type"),
         "tags": data.get("tags"),
+        "total_recipients": data.get("recipients"),
     }
-    if data.get("recipient"):
-        cache_data["recipient"] = data.get("recipient")
-        redis_instance.set(id_, json.dumps(cache_data))
-        track_sms_record(id_, redis_instance)
-    else:
-        cache_data["recipients"] = data.get("recipients")
-        redis_instance.set(id_, json.dumps(cache_data))
-        track_bulk_sms_record(id_, redis_instance)
+    redis_instance.set(id_, json.dumps(cache_data))
+    track_sms_record(id_, redis_instance)
     return id_
 
 
 def track_sms_record(id_, redis_instance):
     key = f"{settings.fastapi_config}_{SINGLE_SMS_TRACKER}"
-    tracker: list = json.loads(redis_instance.get(key) or "[]")
-    tracker.append(id_)
-    redis_instance.set(key, json.dumps(tracker))
-    return tracker
-
-
-def track_bulk_sms_record(id_, redis_instance):
-    key = f"{settings.fastapi_config}_{BULK_SMS_TRACKER}"
     tracker: list = json.loads(redis_instance.get(key) or "[]")
     tracker.append(id_)
     redis_instance.set(key, json.dumps(tracker))

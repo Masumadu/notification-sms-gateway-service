@@ -6,17 +6,7 @@ from app.core.exceptions import HTTPException, exception_message
 from app.core.service_interfaces import CacheServiceInterface
 from config import settings
 
-REDIS_SERVER = settings.redis_server
-REDIS_PASSWORD = settings.redis_password
-REDIS_PORT = settings.redis_port
-
-redis_conn = redis.Redis(
-    host=REDIS_SERVER,
-    port=REDIS_PORT,
-    db=0,
-    password=REDIS_PASSWORD,
-    decode_responses=True,
-)
+redis_conn = redis.from_url(url=settings.redis_uri, decode_responses=True)
 
 
 class RedisService(CacheServiceInterface):

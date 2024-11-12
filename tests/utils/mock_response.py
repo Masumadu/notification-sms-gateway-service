@@ -35,7 +35,7 @@ class MockSideEffects:
                 "is_phone_verified": True,
                 "api_key_enabled": True,
                 "last_active": "2023-08-31T12:14:37.325Z",
-                "type": "individual",
+                "type": "business",
                 "comment": {},
                 "status": "inactive",
                 "created_at": "2023-08-31T12:14:37.325Z",
@@ -44,31 +44,18 @@ class MockSideEffects:
                 "is_deleted": True,
                 "deleted_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
                 "deleted_at": "2023-08-31T12:14:37.325Z",
-                "profile": {
-                    "first_name": "string",
-                    "last_name": "string",
-                    "date_of_birth": "2023-08-31T12:14:37.325Z",
-                    "address": {},
-                },
-                "account_role": {
-                    "role": {
-                        "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "name": kwargs.get("role"),
-                        "description": "string",
-                        "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "created_at": "2023-08-31T12:14:37.325Z",
-                        "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "updated_at": "2023-08-31T12:14:37.325Z",
-                        "is_deleted": True,
-                        "deleted_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-                        "deleted_at": "2023-08-31T12:14:37.325Z",
-                    }
+                "profile": {"trade_name": "newgas"},
+                "role": {
+                    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "name": kwargs.get("role"),
+                    "description": "string",
+                    "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "created_at": "2023-08-31T12:14:37.325Z",
+                    "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "updated_at": "2023-08-31T12:14:37.325Z",
+                    "is_deleted": True,
+                    "deleted_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    "deleted_at": "2023-08-31T12:14:37.325Z",
                 },
             },
-        )
-
-    def sms_eagle(self, *args, **kwargs):
-        return MockResponse(
-            status_code=200,
-            content=b"OK;ID=1234",
         )

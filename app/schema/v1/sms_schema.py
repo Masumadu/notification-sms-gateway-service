@@ -4,78 +4,15 @@ from datetime import datetime
 from typing import List, Union
 
 from fastapi import Query
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field
+from pydantic.functional_validators import BeforeValidator, field_validator
+from typing_extensions import Annotated
 
 from app.constants import SMS_CHARACTER_LIMIT, SortOrderEnum
-from app.utils import is_gsm_7, validate_optional_fields, validate_phone_number
-
-from .dynamic_schema import FieldAttribute, new_field
-from .sms_delivery_report_schema import SmsDeliverReportSchema
+from app.utils import is_gsm_7, validate_phone_number
 
 
-class SingleSmsSchema(BaseModel):
-    id: uuid.UUID
-    user_id: uuid.UUID
-    sender: str
-    recipient: str
-    message: str
-    type: Union[str, None]
-    tags: Union[List[str], None]
-    created_at: datetime
-    delivery_report: List[SmsDeliverReportSchema]
-
-    @model_validator(mode="before")
-    def additional_fields(cls, values):  # noqa
-        new_field(
-            orm_object=values,
-            field_attr=[
-                FieldAttribute(
-                    field="delivery_report", properties=[], method="get_delivery_report"
-                ),
-            ],
-        )
-        return values
-
-    class Config:
-        orm_mode = True
-
-
-class SendSingleSmsSchema(BaseModel):
-    sender: str
-    recipient: str
-    message: str = Field(max_length=SMS_CHARACTER_LIMIT)
-    type: str = None
-    tags: List[str] = None
-
-    _phone_validator = field_validator("recipient")(validate_phone_number)
-    _message_validator = field_validator("message")(is_gsm_7)
-
-    class Config:
-        use_enum_values = True
-
-
-class SingleSMSTemplateSchema(BaseModel):
-    sender: str = None
-    recipient: str
-    template_id: uuid.UUID = None
-    template_name: str = None
-    keywords: dict = None
-    type: str = None
-    tags: List[str] = None
-
-    _phone_validator = field_validator("recipient")(validate_phone_number)
-
-    @model_validator(mode="after")
-    def validate_fields(self):
-        return validate_optional_fields(
-            optional_fields=["template_id", "template_name"], data=self
-        )
-
-    class Config:
-        use_enum_values = True
-
-
-class SingleSmsQuerySchema(BaseModel):
+class SmsQuerySchema(BaseModel):
     keyword: Union[str, None] = Query(None)
     date: Union[ddate, None] = Query(None)
     min_date: Union[ddate, None] = Query(None)
@@ -85,6 +22,73 @@ class SingleSmsQuerySchema(BaseModel):
     sort_by: Union[str, None] = Query("created_at")
 
 
-class SMSResponseSchema(BaseModel):
+class SmsSchema(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    sender: str
+    message: str
+    type: str
+    tags: Union[List[str], None]
+    is_scheduled: bool
+    scheduled_date: Union[datetime, None]
+    total_recipients: int
+    status: Union[str, None]
+
+    class Config:
+        orm_mode = True
+
+
+class SendSmsSchema(BaseModel):
+    sender: str
+    recipients: List[Annotated[str, BeforeValidator(validate_phone_number)]]
+    message: str = Field(max_length=SMS_CHARACTER_LIMIT)
+    type: str = None
+    tags: List[str] = None
+    webhook_url: str = None
+
+    _message_validator = field_validator("message")(is_gsm_7)
+
+    class Config:
+        use_enum_values = True
+
+
+class OdooRecipients(BaseModel):
+    uuid: str
+    number: Annotated[str, BeforeValidator(validate_phone_number)]
+
+
+class SendOdooSmsSchema(SendSmsSchema):
+    recipients: List[OdooRecipients]
+
+
+class SmsResponseSchema(BaseModel):
     id: uuid.UUID
     is_success: bool
+
+
+class SmsTaskSchema(BaseModel):
+    id: uuid.UUID
+    sms_id: uuid.UUID
+    total_recipients: int
+    status: Union[str, None]
+
+    class Config:
+        orm_mode = True
+
+
+class RecipientSchema(BaseModel):
+    id: uuid.UUID
+    task_id: uuid.UUID
+    phone_number: str
+
+    class Config:
+        orm_mode = True
+
+
+class RecipientSmsSchema(BaseModel):
+    id: uuid.UUID
+    phone_number: str
+    message: Union[SmsSchema, None]
+
+    class Config:
+        orm_mode = True

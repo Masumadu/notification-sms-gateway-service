@@ -1,71 +1,62 @@
-from app.core.service_interfaces import SmsAttribute
-
-from .test_sms_sender_id_data import SmsSenderIdTestData
-from .test_sms_template_data import SmsTemplateTestData
+import uuid
 
 
-class SmsTestData(SmsTemplateTestData, SmsSenderIdTestData):
+class SmsTestData:
     @property
-    def existing_sms_test_data(self):
+    def existing_sms(self):
         return {
-            "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-            "sender": "0500228274",
-            "recipient": "0247686904",
+            "sender": "newgas",
             "message": "string",
+            "type": "otp",
             "is_scheduled": True,
-            "scheduled_date": "2023-07-11T07:40:52.073Z",
+            "scheduled_date": "2023-07-10T15:41:23.136Z",
+            "total_recipients": 1,
+            "status": "successful",
+            "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
         }
 
     @property
-    def create_sms_record_test_data(self):
+    def send_sms(self):
         return {
-            "id": "3fa85f64-5717-4562-b3fc-2c963f66afa1",
-            "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-            "sender": "0500228274",
-            "recipient": "0247686904",
-            "message": "string",
-            "is_scheduled": True,
-            "scheduled_date": "2023-07-11T07:40:52.073Z",
-        }
-
-    @property
-    def send_sms_test_data(self):
-        return {
-            "sender": self.existing_sms_sender_id_test_data.get("sender"),
-            "recipient": "0245678990",
-            "message": "string",
-            "is_scheduled": True,
-            "scheduled_date": "2023-07-11T07:41:50.466Z",
-        }
-
-    @property
-    def create_task_test_data(self):
-        return {
-            "sender": "0500228274",
+            "sender": "newgas",
             "recipients": ["0500228274"],
-            "recipient": "0500228274",
+            "tags": ["order"],
+            "type": "otp",
             "message": "string",
+            "webhook_url": "https://example.com/webhook",
         }
 
     @property
-    def send_sms_with_template_test_data(self):
+    def send_sms_odoo(self):
         return {
-            "recipient": "0500228274",
-            "is_scheduled": True,
-            "scheduled_date": "2023-07-11T08:38:47.335Z",
-            "template_id": self.existing_sms_template_test_data.get("id"),
-            "keywords": {"sample_key": "key_value"},
+            "sender": "newgas",
+            "recipients": [{"uuid": str(uuid.uuid4()), "number": "0500228274"}],
+            "tags": ["order"],
+            "type": "otp",
+            "message": "string",
+            "webhook_url": "https://example.com/webhook",
         }
 
-    def sms_task(self, report_id, user_id):
+    @property
+    def existing_sms_task(self):
         return {
-            "sms_attribute": SmsAttribute(
-                sender="sender",
-                recipients=[([{"number": "0200000000"}], ["sms_eagle"])],
-                message="message",
-                webhook_url="http://test.com",
-            ),
-            "report_id": report_id,
-            "user_id": user_id,
+            "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "sms_id": self.existing_sms.get("id"),
+            "total_recipients": 1,
+            "status": "successful",
+            "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        }
+
+    @property
+    def existing_sms_recipient(self):
+        return {
+            "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "task_id": self.existing_sms_task.get("id"),
+            "phone_number": "0200000000",
+            "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
         }

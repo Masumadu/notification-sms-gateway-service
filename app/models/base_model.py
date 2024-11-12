@@ -1,8 +1,7 @@
 import sqlalchemy as sa
-from app.core.database import Base
 
 
-class BaseModel(Base):
+class BaseModel:
     created_at = sa.Column(
         sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
     )
@@ -16,4 +15,4 @@ class BaseModel(Base):
     updated_by = sa.Column(sa.String, nullable=False)
     is_deleted = sa.Column(sa.Boolean, nullable=False, default=False)
     deleted_by = sa.Column(sa.String, nullable=True)
-    deleted_at = sa.Column(sa.DateTime, nullable=True)
+    deleted_at = sa.Column(sa.DateTime(timezone=True), nullable=True)

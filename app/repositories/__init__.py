@@ -1,3 +1,3 @@
-from .sms_repository import SmsRepository
 from .recipient_repository import RecipientRepository
-from .sms_recipient_repository import SmsRecipientRepository
+from .sms_repository import SmsRepository
+from .sms_task_repository import SmsTaskRepository

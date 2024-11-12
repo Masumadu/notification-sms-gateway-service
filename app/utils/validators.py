@@ -19,13 +19,6 @@ def validate_phone_number(phone_number: str):
     return phone_number
 
 
-def validate_optional_fields(optional_fields: list, data):
-    optional = any(getattr(data, field, None) for field in optional_fields)
-    if not optional:
-        raise AppException.ValidationException("optional field must be set")
-    return data
-
-
 def remove_none_fields(data: dict):
     data = {key: value for key, value in data.items() if value not in ["", None]}
     return data

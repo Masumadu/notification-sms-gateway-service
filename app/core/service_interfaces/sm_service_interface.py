@@ -8,6 +8,7 @@ class SmsData(TypedDict):
     message: str
     type_: str
     webhook_url: str
+    odoo_format: bool
 
 
 class SMSServiceInterface(metaclass=abc.ABCMeta):
