@@ -25,6 +25,8 @@ class SmsController:
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
         # todo: validate the sender id by making a request to sms manager service
         # self.validate_sender_id(user_id, obj_data.get("sender"))
+        # todo: validate the message type by making a request to sms manager service
+        # self.validate_message_type(obj_data.get("type"))
         sms = self.create_sms_record(user_id=auth_user.get("id"), obj_data=obj_data)
         self.create_task(obj_data=obj_data, sms_id=str(sms.id), auth_user=auth_user)
         return {"id": sms.id, "is_success": True}
@@ -32,6 +34,8 @@ class SmsController:
     def send_odoo_sms(self, auth_user: dict, obj_data: dict) -> dict:
         # todo: validate the sender id by making a request to sms manager service
         # self.validate_sender_id(user_id, obj_data.get("sender"))
+        # todo: validate the message type by making a request to sms manager service
+        # self.validate_message_type(obj_data.get("type"))
         sms = self.create_sms_record(user_id=auth_user.get("id"), obj_data=obj_data)
         self.create_task(
             obj_data=obj_data, sms_id=str(sms.id), auth_user=auth_user, odoo=True
@@ -44,7 +48,9 @@ class SmsController:
         except HTTPException:
             sender = self.sender()
         if sender.get("status") != "approved":
-            raise AppException.BadRequestException(error_message="sender not approved")
+            raise AppException.BadRequestException(
+                error_message=f"SenderIdError{sender.get('name'), sender.get('status')}"
+            )
         return sender
 
     # noinspection PyMethodMayBeStatic
@@ -56,6 +62,32 @@ class SmsController:
             return response.json()
         except (AppException.InternalServerException, AppException.BadRequestException):
             return {}
+
+    def validate_message_type(self, message_type: str):
+        try:
+            configured_message_types = (
+                self.redis_service.get("configure_message_type")
+                or self.configured_message_type()
+            )
+        except HTTPException:
+            configured_message_types = self.configured_message_type()
+        if message_type not in configured_message_types:
+            raise AppException.BadRequestException(
+                error_message=f"MessageTypeError({message_type}, not configured)"
+            )
+        return message_type
+
+    # noinspection PyMethodMayBeStatic
+    def configured_message_type(self):
+        try:
+            response = http_request_with_exc_handler(
+                url="sms_manager_service_message_type", method="get"
+            )
+            response_data = response.json()
+
+            return [data.get("type") for data in response_data]
+        except (AppException.InternalServerException, AppException.BadRequestException):
+            return []
 
     def create_sms_record(self, user_id: str, obj_data: dict):
         return self.sms_repository.create(
