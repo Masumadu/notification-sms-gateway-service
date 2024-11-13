@@ -11,14 +11,20 @@ class TestSmsView(BaseTestCase):
     @pytest.mark.view
     def test_send_sms(self, mock_service_request, test_app):
         with test_app as test_client:
-            mock_service_request.return_value = self.user_service_find_user(
-                user_id=str(self.sms_model.user_id)
-            )
-            response = test_client.post(
-                f"{sms_base_url}/send",
-                headers=self.headers,
-                json=self.sms_test_data.send_sms,
-            )
+            with mock.patch(
+                "app.controllers.v1.sms_controller.http_request_with_exc_handler"
+            ) as mock_manager:
+                mock_service_request.return_value = self.user_service_find_user(
+                    user_id=str(self.sms_model.user_id)
+                )
+                mock_manager.return_value = self.sms_manager_sender_id(
+                    user_id=str(self.sms_model.user_id)
+                )
+                response = test_client.post(
+                    f"{sms_base_url}/send",
+                    headers=self.headers,
+                    json=self.sms_test_data.send_sms,
+                )
         response_data = response.json()
         assert response_data
         assert response.status_code == 200
@@ -27,14 +33,20 @@ class TestSmsView(BaseTestCase):
     @pytest.mark.view
     def test_send_odoo_sms(self, mock_service_request, test_app):
         with test_app as test_client:
-            mock_service_request.return_value = self.user_service_find_user(
-                user_id=str(self.sms_model.user_id)
-            )
-            response = test_client.post(
-                f"{sms_base_url}/send/odoo",
-                headers=self.headers,
-                json=self.sms_test_data.send_sms_odoo,
-            )
+            with mock.patch(
+                "app.controllers.v1.sms_controller.http_request_with_exc_handler"
+            ) as mock_manager:
+                mock_service_request.return_value = self.user_service_find_user(
+                    user_id=str(self.sms_model.user_id)
+                )
+                mock_manager.return_value = self.sms_manager_sender_id(
+                    user_id=str(self.sms_model.user_id)
+                )
+                response = test_client.post(
+                    f"{sms_base_url}/send/odoo",
+                    headers=self.headers,
+                    json=self.sms_test_data.send_sms_odoo,
+                )
         response_data = response.json()
         assert response_data
         assert response.status_code == 200

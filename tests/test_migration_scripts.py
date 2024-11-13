@@ -2,7 +2,7 @@ import pytest
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 
-from app import APP_ROOT
+from config import settings
 from tests.base_test_case import BaseTestCase
 
 
@@ -11,7 +11,7 @@ class TestMigrationScript(BaseTestCase):
     def test_migration_scripts_single_head(self, test_app):
         # test script
         config = Config()
-        config.set_main_option("script_location", f"{APP_ROOT}/migrations")
+        config.set_main_option("script_location", f"{settings.app_root}/migrations")
         script = ScriptDirectory.from_config(config)
         result = script.get_current_head()
 

@@ -1,5 +1,6 @@
 import cProfile
 import inspect
+import json
 import pstats
 from typing import Union
 
@@ -31,6 +32,7 @@ def http_request_with_exc_handler(
         response = requests.request(method=method, url=url, **kwargs)
         if response.status_code != status_code:
             raise AppException.BadRequestException(error_message=response.json())
+        return response
     except requests.exceptions.RequestException as exc:
         logger.error(f"request to {url} failed with error {exc}")
         if raise_exc:
@@ -65,3 +67,9 @@ def profiler(report_name="profiler_report.prof", limit=10):
         return wrapper
 
     return report
+
+
+def to_dict(data: str):
+    if isinstance(data, str):
+        return json.loads(data)
+    return data

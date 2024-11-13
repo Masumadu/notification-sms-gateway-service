@@ -32,6 +32,7 @@ class BaseConfig(BaseSettings):
     keycloak_realm: str = ""
     # inter service http request
     internal_service_ssl: str = True
+    sms_manager_base_url: str = ""
     user_service_base_url: str = ""
     # kafka configuration
     kafka_bootstrap_servers: str = ""

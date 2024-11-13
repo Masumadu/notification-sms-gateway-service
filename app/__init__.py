@@ -1,5 +1,4 @@
 from logging.config import dictConfig
-from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -14,8 +13,6 @@ from app.core.exceptions import AppException, AppExceptionCase, app_exception_ha
 from app.core.log import log_config
 from app.services import RedisService
 from config import settings
-
-APP_ROOT = Path(__file__).parent.parent
 
 
 def create_app(**kwargs):

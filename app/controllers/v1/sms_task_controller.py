@@ -18,6 +18,7 @@ class SmsTaskController:
     def create_sms_task(self, sms_id: str, obj_data: dict):
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
+        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_task".upper()
         for batch in load_in_batches(data=recipients, size=SMS_TASK_BATCH_SIZE):
             task = self.sms_task_repository.create(
                 obj_in={
@@ -31,7 +32,7 @@ class SmsTaskController:
                 str(task.id), batch, user_id, obj_data.get("odoo_format")
             )
             obj_data["task_id"] = str(task.id)
-            publish_to_kafka("SMS_TASK", obj_data)
+            publish_to_kafka(kafka_topic, obj_data)
             self.sms_task_repository.update_by_id(
                 obj_id=task.id, obj_in={"status": "successful"}
             )

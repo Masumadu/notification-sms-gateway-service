@@ -55,7 +55,9 @@ if __name__ == "__main__":
             )
             sms_task_controller: SmsTaskController = obj_graph.provide(SmsTaskController)
             try:
-                sms_task_controller.create_sms_task(sms_id=data.get("id"), obj_data=data)
+                sms_task_controller.create_sms_task(
+                    sms_id=data.get("sms_id"), obj_data=data
+                )
                 loguru_logger.info(
                     f"SmsRequest[{settings.app_name} | {settings.app_env}|{data.get('id')} | successful]\n"  # noqa
                 )
