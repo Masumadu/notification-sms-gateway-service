@@ -1,7 +1,7 @@
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
-from app.constants import SMS_BATCH_SIZE
+from app.constants import SMS_REQUEST_BATCH_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.producer import publish_to_kafka
 from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
@@ -34,7 +34,7 @@ class SmsController:
         msg_type = self.validate_message_type(obj_data.get("type"), user_id)
         obj_data["priority"] = msg_type.get("priority")
         sms = self.create_sms_record(user_id=user_id, obj_data=obj_data)
-        self.create_task(
+        self.create_sms_request_task(
             obj_data=obj_data,
             sms_id=str(sms.id),
             auth_user=auth_user,
@@ -120,12 +120,12 @@ class SmsController:
             }
         )
 
-    def create_task(
+    def create_sms_request_task(
         self, obj_data: dict, sms_id: str, auth_user: dict, odoo: bool = False
     ):
         recipients = obj_data.get("recipients")
         kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_request".upper()
-        for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
+        for batch in load_in_batches(data=recipients, size=SMS_REQUEST_BATCH_SIZE):
             publish_to_kafka(
                 kafka_topic,
                 {
@@ -138,6 +138,7 @@ class SmsController:
                     "webhook_url": obj_data.get("webhook_url"),
                     "odoo_format": odoo,
                     "user_id": auth_user.get("id"),
+                    "origin": kafka_topic,
                     "queue_name": self.message_queue(auth_user, obj_data.get("type")),
                 },
             )

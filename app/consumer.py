@@ -42,8 +42,9 @@ if __name__ == "__main__":
 
         for msg in consumer:
             data = json.loads(msg.value)
+            request_id = data.get("sms_id")
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name} | {settings.app_env}|{data.get('id')} | received]"  # noqa
+                f"SmsRequest[{settings.app_name} | {settings.app_env} | {request_id} | received]"  # noqa
             )
             obj_graph = pinject.new_object_graph(
                 modules=None,
@@ -55,17 +56,15 @@ if __name__ == "__main__":
             )
             sms_task_controller: SmsTaskController = obj_graph.provide(SmsTaskController)
             try:
-                sms_task_controller.create_sms_task(
-                    sms_id=data.get("sms_id"), obj_data=data
-                )
+                sms_task_controller.create_sms_task(obj_data=data)
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name} | {settings.app_env}|{data.get('id')} | successful]\n"  # noqa
+                    f"SmsRequest[{settings.app_name} | {settings.app_env} | {request_id} | successful]\n"  # noqa
                 )
             except AppExceptionCase:
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name} | {settings.app_env}|{data.get('id')} | failed]"  # noqa
+                    f"SmsRequest[{settings.app_name} | {settings.app_env}|{request_id} | failed]"  # noqa
                 )
             consumer.commit()
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name} | {settings.app_env}|{data.get('id')} | offset commit successful]"  # noqa
+                f"SmsRequest[{settings.app_name} | {settings.app_env}|{request_id} | offset commit successful]"  # noqa
             )
