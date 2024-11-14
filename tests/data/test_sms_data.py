@@ -64,7 +64,7 @@ class SmsTestData:
     @property
     def sms_task(self):
         return {
-            "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "sms_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
             "sender": "newgas",
             "recipients": ["0500228274"],
             "tags": ["order"],
