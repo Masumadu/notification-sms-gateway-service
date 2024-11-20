@@ -20,4 +20,7 @@ class SmsModel(Base, BaseModel):
     is_scheduled = sa.Column(sa.Boolean, nullable=False, default=False)
     scheduled_date = sa.Column(sa.DateTime(timezone=True))
     total_recipients = sa.Column(sa.Integer, nullable=False)
+    require_callback = sa.Column(
+        sa.Boolean, nullable=False, default=False, server_default="False"
+    )
     status = sa.Column(sa.String, nullable=True)

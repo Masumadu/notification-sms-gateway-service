@@ -115,6 +115,7 @@ class SmsController:
                 "type": obj_data.get("type"),
                 "tags": obj_data.get("tags"),
                 "total_recipients": len(obj_data.get("recipients")),
+                "require_callback": bool(obj_data.get("webhook_url")),
                 "created_by": user_id,
                 "updated_by": user_id,
             }
