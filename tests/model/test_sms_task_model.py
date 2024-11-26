@@ -1,14 +1,14 @@
 import pytest
 
-from app.models import SmsTaskModel
+from app.models import SmsBatchModel
 from tests.base_test_case import BaseTestCase, get_db_session
 
 
-class TestSmsTaskModel(BaseTestCase):
+class TestSmsBatchModel(BaseTestCase):
     @pytest.mark.model
-    def test_sms_task_model(self, test_app):
+    def test_sms_batch_model(self, test_app):
         with get_db_session() as db_session:
-            result = db_session.query(SmsTaskModel).get(self.sms_task_model.id)
+            result = db_session.query(SmsBatchModel).get(self.sms_batch_model.id)
         assert result
         assert hasattr(result, "id")
         assert hasattr(result, "sms_id")

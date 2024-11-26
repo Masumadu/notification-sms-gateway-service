@@ -37,34 +37,37 @@ if __name__ == "__main__":
 
         app = create_app()
         # Create Application before importing from app
-        from app.controllers.v1 import SmsTaskController
-        from app.repositories import SmsRepository, SmsTaskRepository
+        from app.controllers.v1 import SmsBatchController
+        from app.repositories import SmsBatchRepository, SmsRepository
 
         for msg in consumer:
             data = json.loads(msg.value)
-            request_id = data.get("sms_id")
+            sms_id = data.get("sms_id")
+            total = len(data.get("recipients"))
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name} | {settings.app_env} | {request_id} | received]"  # noqa
+                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | received]"  # noqa
             )
             obj_graph = pinject.new_object_graph(
                 modules=None,
                 classes=[
-                    SmsTaskController,
+                    SmsBatchController,
                     SmsRepository,
-                    SmsTaskRepository,
+                    SmsBatchRepository,
                 ],
             )
-            sms_task_controller: SmsTaskController = obj_graph.provide(SmsTaskController)
+            sms_batch_controller: SmsBatchController = obj_graph.provide(
+                SmsBatchController
+            )
             try:
-                sms_task_controller.create_sms_task(obj_data=data)
+                sms_batch_controller.create_sms_batch(obj_data=data)
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name} | {settings.app_env} | {request_id} | successful]\n"  # noqa
+                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | successful]\n"  # noqa
                 )
             except AppExceptionCase:
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name} | {settings.app_env}|{request_id} | failed]"  # noqa
+                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | failed]"  # noqa
                 )
             consumer.commit()
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name} | {settings.app_env}|{request_id} | offset commit successful]"  # noqa
+                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | offset commit successful]"  # noqa
             )

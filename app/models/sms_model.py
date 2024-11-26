@@ -4,15 +4,14 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.core.database import Base
-from app.utils import GUID
 
 from .base_model import BaseModel
 
 
 class SmsModel(Base, BaseModel):
     __tablename__ = "sms_messages"
-    id = sa.Column(GUID, primary_key=True, default=uuid.uuid4)
-    user_id = sa.Column(GUID, nullable=False, index=True)
+    id = sa.Column(sa.UUID, primary_key=True, default=uuid.uuid4)
+    user_id = sa.Column(sa.UUID, nullable=False, index=True)
     sender = sa.Column(sa.String, nullable=False, index=True)
     message = sa.Column(sa.String, nullable=False)
     type = sa.Column(sa.String, nullable=False)

@@ -11,8 +11,8 @@ class TestRecipientModel(BaseTestCase):
             result = db_session.query(RecipientModel).get(self.sms_recipient_model.id)
         assert result
         assert hasattr(result, "id")
-        assert hasattr(result, "task_id")
-        assert hasattr(result, "phone_number")
+        assert hasattr(result, "batch_id")
+        assert hasattr(result, "phone")
         assert hasattr(result, "created_at")
         assert hasattr(result, "created_by")
         assert hasattr(result, "updated_at")

@@ -18,24 +18,22 @@ class SmsTestData:
             "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
         }
 
-    @property
-    def send_sms(self):
+    def send_sms(self, type_: str, sender: str):
         return {
-            "sender": "newgas",
+            "sender": sender,
             "recipients": ["0500228274"],
             "tags": ["order"],
-            "type": "otp",
+            "type": type_,
             "message": "string",
             "webhook_url": "https://example.com/webhook",
         }
 
-    @property
-    def send_sms_odoo(self):
+    def send_sms_odoo(self, type_: str, sender: str):
         return {
-            "sender": "newgas",
+            "sender": sender,
             "recipients": [{"uuid": str(uuid.uuid4()), "number": "0500228274"}],
             "tags": ["order"],
-            "type": "otp",
+            "type": type_,
             "message": "string",
             "webhook_url": "https://example.com/webhook",
         }
@@ -55,14 +53,14 @@ class SmsTestData:
     def existing_sms_recipient(self):
         return {
             "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
-            "task_id": self.existing_sms_task.get("id"),
-            "phone_number": "0200000000",
+            "batch_id": self.existing_sms_task.get("id"),
+            "phone": "0200000000",
             "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
         }
 
     @property
-    def sms_task(self):
+    def sms_batch(self):
         return {
             "sms_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
             "sender": "newgas",

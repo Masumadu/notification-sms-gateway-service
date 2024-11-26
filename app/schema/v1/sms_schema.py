@@ -66,7 +66,7 @@ class SmsResponseSchema(BaseModel):
     is_success: bool
 
 
-class SmsTaskSchema(BaseModel):
+class SmsBatchSchema(BaseModel):
     id: uuid.UUID
     sms_id: uuid.UUID
     total_recipients: int
@@ -78,8 +78,8 @@ class SmsTaskSchema(BaseModel):
 
 class RecipientSchema(BaseModel):
     id: uuid.UUID
-    task_id: uuid.UUID
-    phone_number: str
+    batch_id: uuid.UUID
+    phone: str
 
     class Config:
         orm_mode = True
@@ -87,7 +87,7 @@ class RecipientSchema(BaseModel):
 
 class RecipientSmsSchema(BaseModel):
     id: uuid.UUID
-    phone_number: str
+    phone: str
     message: Union[SmsSchema, None]
 
     class Config:

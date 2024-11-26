@@ -1,5 +1,4 @@
 import uuid
-from unittest import mock
 
 import pytest
 from fastapi_pagination import Page, Params
@@ -12,31 +11,23 @@ from tests.base_test_case import BaseTestCase
 class TestSmsController(BaseTestCase):
     @pytest.mark.controller
     def test_send_sms(self, test_app):
-        with mock.patch(
-            "app.controllers.v1.sms_controller.http_request_with_exc_handler"
-        ) as mock_service:
-            mock_service.return_value = self.sms_manager_sender_id(
-                user_id=str(self.sms_model.user_id)
-            )
-            result = self.sms_controller.send_sms(
-                auth_user=self.mock_decode_token(self.sms_model.user_id),
-                obj_data=self.sms_test_data.send_sms,
-            )
+        result = self.sms_controller.send_sms(
+            auth_user=self.mock_decode_token(self.sms_model.user_id),
+            obj_data=self.sms_test_data.send_sms(
+                type_=self.message_type_model.type, sender=self.sender_id_model.sender
+            ),
+        )
         assert result
         assert isinstance(result, dict)
 
     @pytest.mark.controller
     def test_send_odoo_sms(self, test_app):
-        with mock.patch(
-            "app.controllers.v1.sms_controller.http_request_with_exc_handler"
-        ) as mock_service:
-            mock_service.return_value = self.sms_manager_sender_id(
-                user_id=str(self.sms_model.user_id)
-            )
-            result = self.sms_controller.send_odoo_sms(
-                auth_user=self.mock_decode_token(self.sms_model.user_id),
-                obj_data=self.sms_test_data.send_sms_odoo,
-            )
+        result = self.sms_controller.send_odoo_sms(
+            auth_user=self.mock_decode_token(self.sms_model.user_id),
+            obj_data=self.sms_test_data.send_sms_odoo(
+                type_=self.message_type_model.type, sender=self.sender_id_model.sender
+            ),
+        )
         assert result
         assert isinstance(result, dict)
 
@@ -66,7 +57,7 @@ class TestSmsController(BaseTestCase):
 
     @pytest.mark.controller
     def test_get_sms_task(self, test_app):
-        result = self.sms_controller.get_sms_tasks(
+        result = self.sms_controller.get_sms_batches(
             sms_id=self.sms_model.id, page_params=Params()
         )
         assert result
@@ -85,7 +76,7 @@ class TestSmsController(BaseTestCase):
     @pytest.mark.controller
     def test_get_recipient_message(self, test_app):
         result = self.sms_controller.get_recipient_messages(
-            phone_number=self.sms_recipient_model.phone_number, page_params=Params()
+            phone=self.sms_recipient_model.phone, page_params=Params()
         )
         assert result
         assert isinstance(result, Page)

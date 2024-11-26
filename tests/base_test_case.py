@@ -5,11 +5,28 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import constants
-from app.controllers.v1 import SmsController, SmsTaskController
+from app.controllers.v1 import (
+    MessageTypeController,
+    SenderIdController,
+    SmsBatchController,
+    SmsController,
+)
 from app.core.database import Base, engine, get_db_session
-from app.models import RecipientModel, SmsModel, SmsTaskModel
-from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
-from tests.data import SmsTestData
+from app.models import (
+    MessageTypeModel,
+    RecipientModel,
+    SenderIdModel,
+    SmsBatchModel,
+    SmsModel,
+)
+from app.repositories import (
+    MessageTypeRepository,
+    RecipientRepository,
+    SenderIdRepository,
+    SmsBatchRepository,
+    SmsRepository,
+)
+from tests.data import MessageTypeTestData, SenderIdTestData, SmsTestData
 from tests.utils import MockSideEffects
 
 
@@ -35,12 +52,22 @@ class BaseTestCase(MockSideEffects):
         self.sms_test_data = SmsTestData()
         self.sms_model = SmsModel(**self.sms_test_data.existing_sms)
         self.commit_data_model(self.sms_model)
-        self.sms_task_model = SmsTaskModel(**self.sms_test_data.existing_sms_task)
-        self.commit_data_model(self.sms_task_model)
+        self.sms_batch_model = SmsBatchModel(**self.sms_test_data.existing_sms_task)
+        self.commit_data_model(self.sms_batch_model)
         self.sms_recipient_model = RecipientModel(
             **self.sms_test_data.existing_sms_recipient
         )
         self.commit_data_model(self.sms_recipient_model)
+        self.message_type_test_data = MessageTypeTestData()
+        self.message_type_model = MessageTypeModel(
+            **self.message_type_test_data.existing_type
+        )
+        self.commit_data_model(self.message_type_model)
+        self.sender_id_test_data = SenderIdTestData()
+        self.sender_id_model = SenderIdModel(
+            **self.sender_id_test_data.existing_sender_id
+        )
+        self.commit_data_model(self.sender_id_model)
 
     def commit_data_model(self, model):
         with get_db_session() as db_session:
@@ -50,17 +77,29 @@ class BaseTestCase(MockSideEffects):
 
     def instantiate_classes(self, redis_instance):
         self.sms_repository = SmsRepository()
-        self.sms_task_repository = SmsTaskRepository()
+        self.sms_batch_repository = SmsBatchRepository()
         self.recipient_repository = RecipientRepository()
-        self.sms_controller = SmsController(
-            sms_repository=self.sms_repository,
-            sms_task_repository=self.sms_task_repository,
-            recipient_repository=self.recipient_repository,
+        self.message_type_repository = MessageTypeRepository()
+        self.sender_id_repository = SenderIdRepository()
+        self.message_type_controller = MessageTypeController(
+            message_type_repository=self.message_type_repository,
             redis_service=redis_instance,
         )
-        self.sms_task_controller = SmsTaskController(
+        self.sender_id_controller = SenderIdController(
+            sender_id_repository=self.sender_id_repository, redis_service=redis_instance
+        )
+        self.sms_batch_controller = SmsBatchController(
             sms_repository=self.sms_repository,
-            sms_task_repository=self.sms_task_repository,
+            sms_batch_repository=self.sms_batch_repository,
+        )
+        self.sms_controller = SmsController(
+            sms_repository=self.sms_repository,
+            sms_batch_repository=self.sms_batch_repository,
+            recipient_repository=self.recipient_repository,
+            sender_id_repository=self.sender_id_repository,
+            message_type_repository=self.message_type_repository,
+            sms_batch_controller=self.sms_batch_controller,
+            redis_service=redis_instance,
         )
 
     def setup_patches(self, mocker, **kwargs):
@@ -74,4 +113,4 @@ class BaseTestCase(MockSideEffects):
         )
         mocker.patch("app.core.log.MailHandler.send_mail")
         mocker.patch("app.controllers.v1.sms_controller.publish_to_kafka")
-        mocker.patch("app.controllers.v1.sms_task_controller.publish_to_kafka")
+        mocker.patch("app.controllers.v1.sms_batch_controller.publish_to_kafka")

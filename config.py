@@ -9,7 +9,7 @@ from app import constants
 
 class BaseConfig(BaseSettings):
     # reminder: general application settings
-    app_name: str = "Sms Task Service"
+    app_name: str = "Sms ? Service"
     app_env: str = ""
     app_root: str = str(Path(__file__).parent)
     log_header: str = f"{app_name} Log"
@@ -25,14 +25,13 @@ class BaseConfig(BaseSettings):
     default_mail_sender: str = ""
     default_mail_sender_address: str = ""
     default_mail_sender_password: str = ""
-    # KEYCLOAK CONFIGURATION
+    # keycloak configuration
     jwt_algorithms: list = ["HS256", "RS256"]
     jwt_public_key: str = ""
     keycloak_uri: str = ""
     keycloak_realm: str = ""
     # inter service http request
-    internal_service_ssl: str = True
-    sms_manager_base_url: str = ""
+    internal_service_ssl: bool = True
     user_service_base_url: str = ""
     # kafka configuration
     kafka_bootstrap_servers: str = ""
@@ -64,7 +63,6 @@ class ProductionConfig(BaseConfig):
 
 class TestingConfig(BaseConfig):
     test_db_uri: str = ""
-    airtel_tigo_port: int = 2775
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa

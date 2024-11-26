@@ -1,26 +1,26 @@
-from app.constants import SMS_TASK_BATCH_SIZE
+from app.constants import SMS_BATCH_SIZE
 from app.models import RecipientModel
 from app.producer import publish_to_kafka
-from app.repositories import SmsRepository, SmsTaskRepository
+from app.repositories import SmsBatchRepository, SmsRepository
 from app.utils import load_in_batches
 
 
-class SmsTaskController:
+class SmsBatchController:
     def __init__(
         self,
         sms_repository: SmsRepository,
-        sms_task_repository: SmsTaskRepository,
+        sms_batch_repository: SmsBatchRepository,
     ):
         self.sms_repository = sms_repository
-        self.sms_task_repository = sms_task_repository
+        self.sms_batch_repository = sms_batch_repository
 
     # noinspection PyMethodMayBeStatic
-    def create_sms_task(self, obj_data: dict):
+    def create_sms_batch(self, obj_data: dict):
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
-        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_task".upper()
-        for batch in load_in_batches(data=recipients, size=SMS_TASK_BATCH_SIZE):
-            task = self.sms_task_repository.create(
+        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_batch".upper()
+        for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
+            result = self.sms_batch_repository.create(
                 obj_in={
                     "sms_id": obj_data.get("sms_id"),
                     "total_recipients": len(batch),
@@ -29,13 +29,16 @@ class SmsTaskController:
                 }
             )
             RecipientModel.bulk_insert(
-                str(task.id), batch, user_id, obj_data.get("odoo_format")
+                batch_id=str(result.id),
+                recipients=batch,
+                user_id=user_id,
+                odoo=obj_data.get("odoo"),
             )
             publish_to_kafka(
                 kafka_topic,
                 {
                     "sms_id": obj_data.get("sms_id"),
-                    "total_recipients": obj_data.get("total_recipients"),
+                    "total_recipients": len(batch),
                     "sender": obj_data.get("sender"),
                     "recipients": batch,
                     "message": obj_data.get("message"),
@@ -43,13 +46,13 @@ class SmsTaskController:
                     "priority": obj_data.get("priority"),
                     "webhook_url": obj_data.get("webhook_url"),
                     "user_id": user_id,
-                    "task_id": str(task.id),
-                    "origin": kafka_topic,
-                    "queue_name": obj_data.get("queue_name"),
+                    "batch_id": str(result.id),
+                    "topic": kafka_topic,
+                    "queue": obj_data.get("queue"),
                 },
             )
-            self.sms_task_repository.update_by_id(
-                obj_id=task.id, obj_in={"status": "successful"}
+            self.sms_batch_repository.update_by_id(
+                obj_id=result.id, obj_in={"status": "successful"}
             )
             self.sms_repository.update_by_id(
                 obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}

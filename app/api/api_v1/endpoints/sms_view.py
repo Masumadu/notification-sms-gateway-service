@@ -5,17 +5,23 @@ from fastapi import APIRouter, Depends, Request
 from fastapi_pagination import Page, Params
 from quantum_notify_auth import AuthorizeRequest
 
-from app.controllers.v1 import SmsController
-from app.repositories import RecipientRepository, SmsRepository, SmsTaskRepository
+from app.controllers.v1 import SmsBatchController, SmsController
+from app.repositories import (
+    MessageTypeRepository,
+    RecipientRepository,
+    SenderIdRepository,
+    SmsBatchRepository,
+    SmsRepository,
+)
 from app.schema.v1 import (
     RecipientSchema,
     RecipientSmsSchema,
     SendOdooSmsSchema,
     SendSmsSchema,
+    SmsBatchSchema,
     SmsQuerySchema,
     SmsResponseSchema,
     SmsSchema,
-    SmsTaskSchema,
 )
 from app.services import RedisService
 
@@ -26,9 +32,12 @@ obj_graph = pinject.new_object_graph(
     modules=None,
     classes=[
         SmsController,
+        SmsBatchController,
         SmsRepository,
         RecipientRepository,
-        SmsTaskRepository,
+        SmsBatchRepository,
+        SenderIdRepository,
+        MessageTypeRepository,
         RedisService,
     ],
 )
@@ -84,12 +93,12 @@ def get_sms(sms_id: uuid.UUID):
 
 
 @sms_router.get(
-    "/{sms_id}/tasks",
-    response_model=Page[SmsTaskSchema],
+    "/{sms_id}/batches",
+    response_model=Page[SmsBatchSchema],
     dependencies=[Depends(AuthorizeRequest())],
 )
-def get_sms_tasks(sms_id: uuid.UUID, pagination: Params = Depends()):  # noqa
-    return sms_controller.get_sms_tasks(sms_id=str(sms_id), page_params=pagination)
+def get_sms_batches(sms_id: uuid.UUID, pagination: Params = Depends()):  # noqa
+    return sms_controller.get_sms_batches(sms_id=str(sms_id), page_params=pagination)
 
 
 @sms_router.get(
@@ -107,6 +116,4 @@ def get_sms_recipients(sms_id: uuid.UUID, pagination: Params = Depends()):  # no
     dependencies=[Depends(AuthorizeRequest())],
 )
 def get_recipient_messages(phone: str, pagination: Params = Depends()):  # noqa
-    return sms_controller.get_recipient_messages(
-        phone_number=phone, page_params=pagination
-    )
+    return sms_controller.get_recipient_messages(phone=phone, page_params=pagination)

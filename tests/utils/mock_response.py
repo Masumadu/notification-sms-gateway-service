@@ -59,14 +59,3 @@ class MockSideEffects:
                 },
             },
         )
-
-    def sms_manager_sender_id(self, *args, **kwargs):
-        return MockResponse(
-            status_code=200,
-            json={
-                "id": kwargs.get("user_id"),
-                "user_id": kwargs.get("user_id"),
-                "sender": "test",
-                "is_active": True,
-            },
-        )
