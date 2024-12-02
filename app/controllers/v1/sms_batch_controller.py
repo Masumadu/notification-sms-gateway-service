@@ -38,7 +38,6 @@ class SmsBatchController:
                 kafka_topic,
                 {
                     "sms_id": obj_data.get("sms_id"),
-                    "total_recipients": len(batch),
                     "sender": obj_data.get("sender"),
                     "recipients": batch,
                     "message": obj_data.get("message"),
