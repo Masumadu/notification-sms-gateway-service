@@ -15,7 +15,7 @@ from app.schema.v1 import (
 from app.services import RedisService
 
 message_type_router = APIRouter()
-message_type_base_url = "/sms/api/v1/message-type"
+message_type_base_url = "/sms/api/v1/gateway/message-type"
 
 obj_graph = pinject.new_object_graph(
     modules=None,

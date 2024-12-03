@@ -3,6 +3,7 @@ from logging.config import dictConfig
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi_pagination import add_pagination
 from quantum_notify_auth import QuantumNotifyAuth, jwt_apikey_auth
 from sqlalchemy.exc import DBAPIError
@@ -21,6 +22,8 @@ def create_app(**kwargs):
         title=settings.app_name,
         description="entry point for clients to submit sms notifications.",
         version="1.0.0",
+        docs_url="/sms/gateway/",
+        openapi_url="/sms/gateway/openapi.json",
         dependencies=[Depends(jwt_apikey_auth)],
     )
     register_api_routers(app)
@@ -32,6 +35,10 @@ def create_app(**kwargs):
 
 def register_api_routers(app: FastAPI):
     api.init_api_v1(app)
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        return RedirectResponse("/sms/gateway")
 
     return None
 
