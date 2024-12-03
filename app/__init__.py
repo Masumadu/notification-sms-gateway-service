@@ -20,9 +20,9 @@ def create_app(**kwargs):
     dictConfig(log_config())
     app = FastAPI(
         title=settings.app_name,
-        description="entry point for clients to submit sms notifications.",
+        description="entry point for clients to submit sms requests.",
         version="1.0.0",
-        docs_url="/sms/gateway/",
+        docs_url="/sms/gateway",
         openapi_url="/sms/gateway/openapi.json",
         dependencies=[Depends(jwt_apikey_auth)],
     )
