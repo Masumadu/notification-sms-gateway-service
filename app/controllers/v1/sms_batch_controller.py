@@ -1,4 +1,4 @@
-from app.constants import SMS_BATCH_SIZE
+from app.constants import KAFKA_TOPIC_PREFIX, SMS_BATCH_SIZE
 from app.models import RecipientModel
 from app.producer import publish_to_kafka
 from app.repositories import SmsBatchRepository, SmsRepository
@@ -18,7 +18,7 @@ class SmsBatchController:
     def create_sms_batch(self, obj_data: dict):
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
-        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_batch".upper()
+        kafka_topic = f"{KAFKA_TOPIC_PREFIX}_{obj_data.get('sender')}_{obj_data.get('type')}_batch".upper()  # noqa
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             result = self.sms_batch_repository.create(
                 obj_in={

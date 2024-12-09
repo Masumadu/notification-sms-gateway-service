@@ -3,7 +3,7 @@ import json
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
-from app.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
+from app.constants import KAFKA_TOPIC_PREFIX, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.models import SmsModel
 from app.producer import publish_to_kafka
@@ -126,7 +126,7 @@ class SmsController:
 
     def create_sms_request_task(self, obj_data: dict, sms: SmsModel, auth_user: dict):
         recipients = obj_data.get("recipients")
-        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_request".upper()
+        kafka_topic = f"{KAFKA_TOPIC_PREFIX}_{obj_data.get('sender')}_{obj_data.get('type')}_request".upper()  # noqa
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             publish_to_kafka(
                 kafka_topic,
