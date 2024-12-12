@@ -11,6 +11,7 @@ class BaseConfig(BaseSettings):
     # reminder: general application settings
     app_name: str = "Sms Gateway"
     app_env: str = ""
+    app_alias: str = "sms"
     app_root: str = str(Path(__file__).parent)
     log_header: str = f"{app_name} Log"
     admin_mail_address: str = ""
@@ -37,7 +38,7 @@ class BaseConfig(BaseSettings):
     kafka_bootstrap_servers: str = ""
     kafka_server_username: str = ""
     kafka_server_password: str = ""
-    kafka_subscriptions: str = ""
+    kafka_subscription: str = ""
     kafka_consumer_group: str = ""
 
     @property

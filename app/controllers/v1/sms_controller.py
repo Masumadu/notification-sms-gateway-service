@@ -2,8 +2,9 @@ import json
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
+from quantum_notify_auth.util import AccountTypeEnum
 
-from app.constants import KAFKA_TOPIC_PREFIX, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
+from app.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.models import SmsModel
 from app.producer import publish_to_kafka
@@ -17,6 +18,7 @@ from app.repositories import (
 from app.schema.v1 import MessageTypeSchema, SenderIdSchema
 from app.services import RedisService
 from app.utils import load_in_batches, remove_none_fields
+from config import settings
 
 from .sms_batch_controller import SmsBatchController
 
@@ -126,7 +128,7 @@ class SmsController:
 
     def create_sms_request_task(self, obj_data: dict, sms: SmsModel, auth_user: dict):
         recipients = obj_data.get("recipients")
-        kafka_topic = f"{KAFKA_TOPIC_PREFIX}_{obj_data.get('sender')}_{obj_data.get('type')}_request".upper()  # noqa
+        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_{settings.app_alias}_request".upper()  # noqa
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             publish_to_kafka(
                 kafka_topic,
@@ -149,9 +151,11 @@ class SmsController:
 
     # noinspection PyMethodMayBeStatic
     def message_queue(self, auth_user: dict, message_type: str):
-        if auth_user.get("type") == "business":
-            return f"{auth_user.get('profile').get('trade_name')}_{message_type}".lower()
-        return f"sms_{message_type}"
+        if auth_user.get("type") == AccountTypeEnum.business.value:
+            trade_name = auth_user.get("profile").get("trade_name")
+        else:
+            trade_name = auth_user.get("profile").get("trade_name")
+        return trade_name, f"{trade_name}_{message_type}_{settings.app_alias}".lower()
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict

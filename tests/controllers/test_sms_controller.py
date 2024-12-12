@@ -12,7 +12,7 @@ class TestSmsController(BaseTestCase):
     @pytest.mark.controller
     def test_send_sms(self, test_app):
         result = self.sms_controller.send_sms(
-            auth_user=self.mock_decode_token(self.sms_model.user_id),
+            auth_user=self.user_service_find_user(user_id=self.sms_model.user_id).json(),
             obj_data=self.sms_test_data.send_sms(
                 type_=self.message_type_model.type, sender=self.sender_id_model.sender
             ),
@@ -23,7 +23,7 @@ class TestSmsController(BaseTestCase):
     @pytest.mark.controller
     def test_send_odoo_sms(self, test_app):
         result = self.sms_controller.send_odoo_sms(
-            auth_user=self.mock_decode_token(self.sms_model.user_id),
+            auth_user=self.user_service_find_user(user_id=self.sms_model.user_id).json(),
             obj_data=self.sms_test_data.send_sms_odoo(
                 type_=self.message_type_model.type, sender=self.sender_id_model.sender
             ),
