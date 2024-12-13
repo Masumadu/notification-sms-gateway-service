@@ -20,6 +20,7 @@ class MessageTypeController:
             obj_in={
                 "user_id": user_id,
                 "type": obj_data.get("type"),
+                "delivery_mode": obj_data.get("delivery_mode"),
                 "priority": obj_data.get("priority"),
                 "description": obj_data.get("description"),
                 "created_by": user_id,

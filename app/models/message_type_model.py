@@ -19,5 +19,6 @@ class MessageTypeModel(Base, BaseModel):
         default=MessageTypePriority.high.value,
         server_default=MessageTypePriority.high.value,
     )
+    delivery_mode = sa.Column(sa.String, nullable=False, server_default="direct")
     description = sa.Column(sa.String, nullable=True)
     is_active = sa.Column(sa.Boolean, nullable=False, default=False)
