@@ -155,7 +155,7 @@ class SmsController:
             trade_name = auth_user.get("profile").get("trade_name")
         else:
             trade_name = auth_user.get("profile").get("trade_name")
-        return trade_name, f"{trade_name}_{message_type}_{settings.app_alias}".lower()
+        return f"{trade_name}_{message_type}_{settings.app_alias}".lower()
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict
