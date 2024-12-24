@@ -4,7 +4,7 @@ from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 from quantum_notify_auth.util import AccountTypeEnum
 
-from app.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
+from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.models import SmsModel
 from app.producer import publish_to_kafka
@@ -127,25 +127,29 @@ class SmsController:
         )
 
     def create_sms_request_task(self, obj_data: dict, sms: SmsModel, auth_user: dict):
+        from app.tasks import publish_to_rabbitmq
+
         recipients = obj_data.get("recipients")
         kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_{settings.app_alias}_request".upper()  # noqa
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
-            publish_to_kafka(
-                kafka_topic,
-                {
-                    "sms_id": str(sms.id),
-                    "sender": sms.sender,
-                    "recipients": batch,
-                    "message": sms.message,
-                    "type": sms.type,
-                    "priority": obj_data.get("priority"),
-                    "webhook_url": obj_data.get("webhook_url"),
-                    "odoo": bool(obj_data.get("odoo")),
-                    "user_id": auth_user.get("id"),
-                    "topic": kafka_topic,
-                    "queue": obj_data.get("queue"),
-                },
-            )
+            data = {
+                "sms_id": str(sms.id),
+                "sender": sms.sender,
+                "recipients": batch,
+                "message": sms.message,
+                "type": sms.type,
+                "priority": obj_data.get("priority"),
+                "webhook_url": obj_data.get("webhook_url"),
+                "odoo": bool(obj_data.get("odoo")),
+                "user_id": auth_user.get("id"),
+                "topic": kafka_topic,
+                "queue": obj_data.get("queue"),
+                "retry": KAFKA_RECOVERY_QUEUE,
+            }
+            try:
+                publish_to_kafka(kafka_topic, data)
+            except AppException.BadRequestException:
+                publish_to_rabbitmq(queue=KAFKA_RECOVERY_QUEUE, data=data)
         self.sms_repository.update_by_id(obj_id=sms.id, obj_in={"status": "successful"})
         return None
 

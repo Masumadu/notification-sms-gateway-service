@@ -28,6 +28,12 @@ class BaseConfig(BaseSettings):
     redis_server: str = ""
     redis_port: int = 6379
     redis_password: str = ""
+    # rabbitmq server config
+    rmq_server: str = ""
+    rmq_port: int = 5672
+    rmq_user: str = ""
+    rmq_password: str = ""
+    rmq_vhost: str = ""
     # mail server configuration
     mail_server: str = ""
     mail_server_port: str = ""
@@ -50,8 +56,7 @@ class BaseConfig(BaseSettings):
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa
-        return "postgresql+psycopg2://{db_user}:{password}@{host}:{port}/{db_name}".format(
-            # noqa
+        return "postgresql+psycopg2://{db_user}:{password}@{host}:{port}/{db_name}".format(  # noqa
             db_user=self.db_user,
             host=self.db_host,
             password=self.db_password,
