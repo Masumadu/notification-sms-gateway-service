@@ -9,7 +9,7 @@ from app import constants
 
 class BaseConfig(BaseSettings):
     # general application settings
-    app_name: str = "Sms Gateway"
+    app_name: str = "Sms Gateway Service"
     app_env: str = ""
     app_alias: str = "sms"
     app_root: str = str(Path(__file__).parent)
