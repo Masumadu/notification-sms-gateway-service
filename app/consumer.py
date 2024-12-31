@@ -15,7 +15,7 @@ from app.constants import SMS_REQUEST_TOPIC  # noqa: E402
 from app.core.exceptions import AppExceptionCase  # noqa: E402
 from config import settings  # noqa: E402
 
-MESSAGE_ID = kafka_topic = SMS_REQUEST_TOPIC.format(settings.kafka_subscription).upper()
+MESSAGE_ID = SMS_REQUEST_TOPIC.format(settings.kafka_subscription).upper()
 
 if __name__ == "__main__":
     loguru_logger.info("CONNECTING TO KAFKA SERVER")
