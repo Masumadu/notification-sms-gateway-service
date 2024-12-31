@@ -1,10 +1,9 @@
-from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE
+from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE, SMS_BATCH_TOPIC
 from app.core.exceptions import AppException
 from app.models import RecipientModel
 from app.producer import publish_to_kafka
 from app.repositories import SmsBatchRepository, SmsRepository
 from app.utils import load_in_batches
-from config import settings
 
 
 class SmsBatchController:
@@ -22,7 +21,9 @@ class SmsBatchController:
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
-        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_{settings.app_alias}_batch".upper()  # noqa
+        kafka_topic = SMS_BATCH_TOPIC.format(
+            f"{obj_data.get('sender')}_{obj_data.get('type')}"
+        ).upper()
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             result = self.sms_batch_repository.create(
                 obj_in={

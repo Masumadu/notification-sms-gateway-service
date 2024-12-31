@@ -4,7 +4,7 @@ class SenderIdTestData:
         return {
             "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-            "sender": "0500228274",
+            "sender": "NewGas",
             "description": "string",
             "is_active": True,
             "is_pending": True,
@@ -21,4 +21,4 @@ class SenderIdTestData:
 
     @property
     def add_sender_id(self):
-        return {"sender": "0500228375", "description": "string"}
+        return {"sender": "Remcash", "description": "string"}

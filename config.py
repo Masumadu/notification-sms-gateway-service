@@ -11,7 +11,6 @@ class BaseConfig(BaseSettings):
     # general application settings
     app_name: str = "Sms Gateway Service"
     app_env: str = ""
-    app_alias: str = "sms"
     app_root: str = str(Path(__file__).parent)
     log_header: str = f"{app_name} Log"
     maintainer_mail_address: str = ""

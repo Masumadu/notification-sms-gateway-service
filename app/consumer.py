@@ -11,10 +11,11 @@ from loguru import logger as loguru_logger
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app import create_app  # noqa: E402
+from app.constants import SMS_REQUEST_TOPIC  # noqa: E402
 from app.core.exceptions import AppExceptionCase  # noqa: E402
 from config import settings  # noqa: E402
 
-MESSAGE_ID = f"{settings.kafka_subscription}_{settings.app_alias}_request".upper()
+MESSAGE_ID = kafka_topic = SMS_REQUEST_TOPIC.format(settings.kafka_subscription).upper()
 
 if __name__ == "__main__":
     loguru_logger.info("CONNECTING TO KAFKA SERVER")

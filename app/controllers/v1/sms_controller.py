@@ -4,7 +4,12 @@ from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 from quantum_notify_auth.util import AccountTypeEnum
 
-from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
+from app.constants import (
+    KAFKA_RECOVERY_QUEUE,
+    SMS_BATCH_SIZE,
+    SMS_REQUEST_SIZE,
+    SMS_REQUEST_TOPIC,
+)
 from app.core.exceptions import AppException, HTTPException
 from app.models import SmsModel
 from app.producer import publish_to_kafka
@@ -18,7 +23,6 @@ from app.repositories import (
 from app.schema.v1 import MessageTypeSchema, SenderIdSchema
 from app.services import RedisService
 from app.utils import load_in_batches, remove_none_fields
-from config import settings
 
 from .sms_batch_controller import SmsBatchController
 
@@ -130,7 +134,9 @@ class SmsController:
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
-        kafka_topic = f"{obj_data.get('sender')}_{obj_data.get('type')}_{settings.app_alias}_request".upper()  # noqa
+        kafka_topic = SMS_REQUEST_TOPIC.format(
+            f"{obj_data.get('sender')}_{obj_data.get('type')}"
+        ).upper()
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             data = {
                 "sms_id": str(sms.id),
@@ -159,7 +165,7 @@ class SmsController:
             trade_name = auth_user.get("profile").get("trade_name")
         else:
             trade_name = auth_user.get("profile").get("trade_name")
-        return f"{trade_name}_{message_type}_{settings.app_alias}".lower()
+        return f"{trade_name}_{message_type}".lower()
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict
