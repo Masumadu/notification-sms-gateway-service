@@ -164,7 +164,7 @@ class SmsController:
         if auth_user.get("type") == AccountTypeEnum.business.value:
             trade_name = auth_user.get("profile").get("trade_name")
         else:
-            trade_name = auth_user.get("profile").get("trade_name")
+            trade_name = "QNotify"
         return f"{trade_name}_{message_type}".lower()
 
     def get_all_sms(
