@@ -12,7 +12,7 @@ class MessageTypeModel(Base, BaseModel):
     __tablename__ = "sms_message_types"
     id = sa.Column(sa.UUID, primary_key=True, default=uuid.uuid4)
     user_id = sa.Column(sa.UUID, nullable=False, index=True)
-    type = sa.Column(sa.String, nullable=False, unique=True)
+    type = sa.Column(sa.String, nullable=False)
     priority = sa.Column(
         sa.String,
         nullable=False,
@@ -22,3 +22,5 @@ class MessageTypeModel(Base, BaseModel):
     delivery_mode = sa.Column(sa.String, nullable=False, server_default="direct")
     description = sa.Column(sa.String, nullable=True)
     is_active = sa.Column(sa.Boolean, nullable=False, default=False)
+
+    __table_args__ = (sa.Index("user_type_idx", "user_id", "type", unique=True),)
