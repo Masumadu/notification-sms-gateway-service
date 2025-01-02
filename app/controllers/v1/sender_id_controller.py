@@ -65,7 +65,7 @@ class SenderIdController:
             },
         )
         self.redis_service.set(
-            name=f"{sender_id.user_id}_{sender_id.sender}",
+            name=f"sms_{sender_id.user_id}_{sender_id.sender}",
             value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
         )
         return sender_id

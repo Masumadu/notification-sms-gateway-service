@@ -4,6 +4,7 @@ from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
 from app.repositories import MessageTypeRepository
+from app.schema.v1 import MessageTypeSchema
 from app.services import RedisService
 
 
@@ -61,6 +62,10 @@ class MessageTypeController:
                 "is_deleted": False,
                 "updated_by": auth_user.get("id"),
             },
+        )
+        self.redis_service.set(
+            name=f"sms_{message_type.user_id}_{message_type.type}",
+            value=MessageTypeSchema.model_validate(message_type).model_dump_json(),
         )
         return message_type
 

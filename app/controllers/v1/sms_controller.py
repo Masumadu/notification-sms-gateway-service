@@ -71,7 +71,7 @@ class SmsController:
 
     def validate_sender(self, user_id: str, sender: str):
         try:
-            sender_id = self.redis_service.get(f"{user_id}_{sender}") or self.sender(
+            sender_id = self.redis_service.get(f"sms_{user_id}_{sender}") or self.sender(
                 sender, user_id
             )
         except HTTPException:
@@ -89,13 +89,13 @@ class SmsController:
             filter_param={"user_id": user_id, "sender": sender}
         )
         value = SenderIdSchema.model_validate(sender_id).model_dump_json()
-        self.redis_service.set(name=f"{user_id}_{sender}", value=value)
+        self.redis_service.set(name=f"sms_{user_id}_{sender}", value=value)
         return value
 
     def validate_message_type(self, msg_type: str, user_id: str):
         try:
             message_type = self.redis_service.get(
-                f"{user_id}_{msg_type}"
+                f"sms_{user_id}_{msg_type}"
             ) or self.message_type(msg_type, user_id)
         except HTTPException:
             message_type = self.message_type(msg_type, user_id)
@@ -112,7 +112,7 @@ class SmsController:
             filter_param={"user_id": user_id, "type": msg_type}
         )
         value = MessageTypeSchema.model_validate(message_type).model_dump_json()
-        self.redis_service.set(name=f"{user_id}_{msg_type}", value=value)
+        self.redis_service.set(name=f"sms_{user_id}_{msg_type}", value=value)
         return value
 
     def create_sms_record(self, user_id: str, obj_data: dict):
