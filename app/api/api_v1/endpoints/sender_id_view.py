@@ -11,7 +11,7 @@ from app.schema.v1 import AddSenderIdSchema, QuerySenderIdSchema, SenderIdSchema
 from app.services import RedisService
 
 sender_id_router = APIRouter()
-sender_id_base_url = "/sms/api/v1/gateway/sender-id"
+sender_id_base_url = "/sms/gateway/api/v1/sender-id"
 
 obj_graph = pinject.new_object_graph(
     modules=None,
