@@ -12,6 +12,8 @@ SMS_BATCH_SIZE = 1000
 KAFKA_RECOVERY_QUEUE = "kafka_recovery"
 SMS_REQUEST_TOPIC = "{}_request"
 SMS_BATCH_TOPIC = "{}_batch"
+DEFAULT_TRADE_NAME = "QNotify"
+CACHE_KEY = "sms_{}_{}"
 
 
 class RegularExpression(enum.Enum):

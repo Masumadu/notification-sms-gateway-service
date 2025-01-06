@@ -70,4 +70,5 @@ class SmsTestData:
             "message": "string",
             "webhook_url": "https://example.com/webhook",
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "trade_name": "newgas",
         }

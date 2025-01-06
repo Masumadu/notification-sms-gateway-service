@@ -25,3 +25,7 @@ def profiler(report_name="profiler_report.prof", limit=10):
         return wrapper
 
     return report
+
+
+def alphanumeric_string(string: str):
+    return "".join(char for char in string if char.isalnum())

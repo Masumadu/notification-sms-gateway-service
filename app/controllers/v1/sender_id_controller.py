@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
+from app.constants import CACHE_KEY
 from app.repositories import SenderIdRepository
 from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
@@ -43,7 +44,7 @@ class SenderIdController:
         )
 
     def delete_sender_id(self, auth_user: dict, obj_id: str) -> None:
-        self.sender_id_repository.update_by_id(
+        sender_id = self.sender_id_repository.update_by_id(
             obj_id=obj_id,
             obj_in={
                 "is_active": False,
@@ -52,6 +53,7 @@ class SenderIdController:
                 "deleted_at": datetime.utcnow(),
             },
         )
+        self.redis_service.delete(CACHE_KEY.format(sender_id.user_id, sender_id.sender))
         return None
 
     def approve_sender_id(self, auth_user: dict, obj_id: str):
@@ -65,7 +67,7 @@ class SenderIdController:
             },
         )
         self.redis_service.set(
-            name=f"sms_{sender_id.user_id}_{sender_id.sender}",
+            name=CACHE_KEY.format(sender_id.user_id, sender_id.sender),
             value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
         )
         return sender_id

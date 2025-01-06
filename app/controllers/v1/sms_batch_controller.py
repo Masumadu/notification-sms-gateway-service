@@ -3,7 +3,7 @@ from app.core.exceptions import AppException
 from app.models import RecipientModel
 from app.producer import publish_to_kafka
 from app.repositories import SmsBatchRepository, SmsRepository
-from app.utils import load_in_batches
+from app.utils import alphanumeric_string, load_in_batches
 
 
 class SmsBatchController:
@@ -21,8 +21,9 @@ class SmsBatchController:
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
+        kafka_sender = alphanumeric_string(obj_data.get("trade_name"))
         kafka_topic = SMS_BATCH_TOPIC.format(
-            f"{obj_data.get('sender')}_{obj_data.get('type')}"
+            f"{kafka_sender}_{obj_data.get('type')}"
         ).upper()
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             result = self.sms_batch_repository.create(

@@ -5,6 +5,8 @@ from fastapi_pagination.ext.sqlalchemy import paginate
 from quantum_notify_auth.util import AccountTypeEnum
 
 from app.constants import (
+    CACHE_KEY,
+    DEFAULT_TRADE_NAME,
     KAFKA_RECOVERY_QUEUE,
     SMS_BATCH_SIZE,
     SMS_REQUEST_SIZE,
@@ -22,7 +24,7 @@ from app.repositories import (
 )
 from app.schema.v1 import MessageTypeSchema, SenderIdSchema
 from app.services import RedisService
-from app.utils import load_in_batches, remove_none_fields
+from app.utils import alphanumeric_string, load_in_batches, remove_none_fields
 
 from .sms_batch_controller import SmsBatchController
 
@@ -45,6 +47,7 @@ class SmsController:
         self.sender_id_repository = sender_id_repository
         self.sms_batch_controller = sms_batch_controller
         self.redis_service = redis_service
+        self.cache_key = "sms_{}_{}"
 
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
         user_id = auth_user.get("id")
@@ -53,7 +56,7 @@ class SmsController:
             user_id=user_id, msg_type=obj_data.get("type")
         )
         obj_data["priority"] = message_type.get("priority")
-        obj_data["queue"] = self.message_queue(
+        obj_data["trade_name"], obj_data["queue"] = self.message_queue(
             auth_user=auth_user, message_type=obj_data.get("type")
         )
         sms = self.create_sms_record(user_id=user_id, obj_data=obj_data)
@@ -71,9 +74,9 @@ class SmsController:
 
     def validate_sender(self, user_id: str, sender: str):
         try:
-            sender_id = self.redis_service.get(f"sms_{user_id}_{sender}") or self.sender(
-                sender, user_id
-            )
+            sender_id = self.redis_service.get(
+                CACHE_KEY.format(user_id, sender)
+            ) or self.sender(sender, user_id)
         except HTTPException:
             sender_id = self.sender(sender, user_id)
         sender_id = json.loads(sender_id)
@@ -89,13 +92,13 @@ class SmsController:
             filter_param={"user_id": user_id, "sender": sender}
         )
         value = SenderIdSchema.model_validate(sender_id).model_dump_json()
-        self.redis_service.set(name=f"sms_{user_id}_{sender}", value=value)
+        self.redis_service.set(name=CACHE_KEY.format(user_id, sender), value=value)
         return value
 
     def validate_message_type(self, msg_type: str, user_id: str):
         try:
             message_type = self.redis_service.get(
-                f"sms_{user_id}_{msg_type}"
+                CACHE_KEY.format(user_id, msg_type),
             ) or self.message_type(msg_type, user_id)
         except HTTPException:
             message_type = self.message_type(msg_type, user_id)
@@ -112,7 +115,7 @@ class SmsController:
             filter_param={"user_id": user_id, "type": msg_type}
         )
         value = MessageTypeSchema.model_validate(message_type).model_dump_json()
-        self.redis_service.set(name=f"sms_{user_id}_{msg_type}", value=value)
+        self.redis_service.set(name=CACHE_KEY.format(user_id, msg_type), value=value)
         return value
 
     def create_sms_record(self, user_id: str, obj_data: dict):
@@ -134,8 +137,9 @@ class SmsController:
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
+        kafka_sender = alphanumeric_string(obj_data.get("trade_name"))
         kafka_topic = SMS_REQUEST_TOPIC.format(
-            f"{obj_data.get('sender')}_{obj_data.get('type')}"
+            f"{kafka_sender}_{obj_data.get('type')}"
         ).upper()
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             data = {
@@ -161,11 +165,11 @@ class SmsController:
 
     # noinspection PyMethodMayBeStatic
     def message_queue(self, auth_user: dict, message_type: str):
-        if auth_user.get("type") == AccountTypeEnum.business.value:
-            trade_name = auth_user.get("profile").get("trade_name")
+        if auth_user.get("type") == AccountTypeEnum.business_account_user.value:
+            trade_name = auth_user.get("business").get("trade_name")
         else:
-            trade_name = "QNotify"
-        return f"{trade_name}_{message_type}".lower()
+            trade_name = DEFAULT_TRADE_NAME
+        return trade_name, f"{trade_name}_{message_type}".lower()
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict

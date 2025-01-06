@@ -3,6 +3,7 @@ from datetime import datetime
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
+from app.constants import CACHE_KEY
 from app.repositories import MessageTypeRepository
 from app.schema.v1 import MessageTypeSchema
 from app.services import RedisService
@@ -43,7 +44,7 @@ class MessageTypeController:
         )
 
     def delete_message_type(self, auth_user: dict, obj_id: str) -> None:
-        self.message_type_repository.update_by_id(
+        message_type = self.message_type_repository.update_by_id(
             obj_id=obj_id,
             obj_in={
                 "is_active": False,
@@ -51,6 +52,9 @@ class MessageTypeController:
                 "deleted_by": auth_user.get("id"),
                 "deleted_at": datetime.utcnow(),
             },
+        )
+        self.redis_service.delete(
+            CACHE_KEY.format(message_type.user_id, message_type.type)
         )
         return None
 
@@ -64,7 +68,7 @@ class MessageTypeController:
             },
         )
         self.redis_service.set(
-            name=f"sms_{message_type.user_id}_{message_type.type}",
+            name=CACHE_KEY.format(message_type.user_id, message_type.type),
             value=MessageTypeSchema.model_validate(message_type).model_dump_json(),
         )
         return message_type
