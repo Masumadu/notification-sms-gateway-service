@@ -16,10 +16,13 @@ WORKDIR /install
 
 COPY requirements.txt /requirements.txt
 
-RUN git clone https://$username:$token@$repo .
-RUN pip install --prefix=/install .
-
 RUN pip install --prefix=/install -r /requirements.txt
+
+ARG cache="cache_date"
+
+RUN git clone https://$username:$token@$repo auth
+
+RUN pip install --prefix=/install ./auth
 
 FROM base
 
