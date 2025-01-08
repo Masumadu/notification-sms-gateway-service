@@ -42,7 +42,6 @@ jobs:
           --build-arg username=${{ secrets.USERNAME }} \
           --build-arg token=${{ secrets.TOKEN }} \
           --build-arg repo=${{ secrets.REPO }} \
-          --build-arg cache="$(date)" \
           -t ghcr.io/blueray-automation/quantum-notification-sms-gateway-service:$CI_TAG \
           .
 
@@ -70,7 +69,6 @@ jobs:
           --build-arg username=${{ secrets.USERNAME }} \
           --build-arg token=${{ secrets.TOKEN }} \
           --build-arg repo=${{ secrets.REPO }} \
-          --build-arg cache="$(date)" \
           -t privatedr.quantumgroupgh.com/quantum-notification-sms-gateway-service:$CI_TAG \
           -t privatedr.quantumgroupgh.com/quantum-notification-sms-gateway-service:latest \
           .
