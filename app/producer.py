@@ -22,7 +22,7 @@ def publish_to_kafka(topic, value):
             value_serializer=json_serializer,
             partitioner=get_partition,
             security_protocol="SASL_PLAINTEXT",
-            sasl_mechanism="SCRAM-SHA-256",
+            sasl_mechanism="SCRAM-SHA-512",
             sasl_plain_username=settings.kafka_server_username,
             sasl_plain_password=settings.kafka_server_password,
         )
