@@ -52,6 +52,8 @@ class BaseConfig(BaseSettings):
     kafka_server_username: str = ""
     kafka_server_password: str = ""
     kafka_subscription: str = ""
+    kafka_security_protocol: str = "SASL_PLAINTEXT"
+    kafka_sasl_mechanism: str = "SCRAM-SHA-512"
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa
