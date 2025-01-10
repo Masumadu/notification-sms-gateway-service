@@ -51,6 +51,7 @@ class SmsController:
 
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
         user_id = auth_user.get("id")
+        obj_data["type"] = obj_data.get("type").lower()
         self.validate_sender(user_id=user_id, sender=obj_data.get("sender"))
         message_type = self.validate_message_type(
             user_id=user_id, msg_type=obj_data.get("type")
