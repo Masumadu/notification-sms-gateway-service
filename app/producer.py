@@ -19,6 +19,8 @@ class KafkaPublisher:
                     cls._instance = KafkaProducer(
                         bootstrap_servers=settings.kafka_bootstrap_servers.split("|"),
                         value_serializer=cls.json_serializer,
+                        acks="all",
+                        retries=5,
                         security_protocol=settings.kafka_security_protocol,
                         sasl_mechanism=settings.kafka_sasl_mechanism,
                         sasl_plain_username=settings.kafka_server_username,
