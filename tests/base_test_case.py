@@ -112,5 +112,7 @@ class BaseTestCase(MockSideEffects):
             return_value=self.mock_decode_token(str(self.sms_model.user_id)),
         )
         mocker.patch("app.core.log.MailHandler.send_mail")
-        mocker.patch("app.controllers.v1.sms_controller.publish_to_kafka")
-        mocker.patch("app.controllers.v1.sms_batch_controller.publish_to_kafka")
+        mocker.patch("app.controllers.v1.sms_controller.KafkaPublisher.publish_to_kafka")
+        mocker.patch(
+            "app.controllers.v1.sms_batch_controller.KafkaPublisher.publish_to_kafka"
+        )

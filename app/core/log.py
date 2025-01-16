@@ -71,20 +71,6 @@ def log_config():
                     "mail_handler",
                 ],
             },
-            "gunicorn.error": {
-                "handlers": [
-                    "console_handler",
-                    "error_file_handler",
-                    "mail_handler",
-                ],
-                "level": "ERROR",
-                "propagate": False,
-            },
-            "gunicorn.access": {
-                "handlers": ["access_file_handler"],
-                "level": "INFO",
-                "propagate": False,
-            },
         },
         "handlers": {
             "console_handler": {

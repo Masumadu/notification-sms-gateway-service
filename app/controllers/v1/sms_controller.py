@@ -14,7 +14,7 @@ from app.constants import (
 )
 from app.core.exceptions import AppException, HTTPException
 from app.models import SmsModel
-from app.producer import publish_to_kafka
+from app.producer import KafkaPublisher
 from app.repositories import (
     MessageTypeRepository,
     RecipientRepository,
@@ -158,7 +158,7 @@ class SmsController:
                 "retry": KAFKA_RECOVERY_QUEUE,
             }
             try:
-                publish_to_kafka(kafka_topic, data)
+                KafkaPublisher.publish_to_kafka(kafka_topic, data)
             except AppException.BadRequestException:
                 publish_to_rabbitmq(queue=KAFKA_RECOVERY_QUEUE, data=data)
         self.sms_repository.update_by_id(obj_id=sms.id, obj_in={"status": "successful"})

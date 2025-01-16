@@ -1,7 +1,7 @@
 from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE, SMS_BATCH_TOPIC
 from app.core.exceptions import AppException
 from app.models import RecipientModel
-from app.producer import publish_to_kafka
+from app.producer import KafkaPublisher
 from app.repositories import SmsBatchRepository, SmsRepository
 from app.utils import alphanumeric_string, load_in_batches
 
@@ -55,7 +55,7 @@ class SmsBatchController:
                 "retry": KAFKA_RECOVERY_QUEUE,
             }
             try:
-                publish_to_kafka(kafka_topic, data)
+                KafkaPublisher.publish_to_kafka(kafka_topic, data)
             except AppException.BadRequestException:
                 publish_to_rabbitmq(queue=KAFKA_RECOVERY_QUEUE, data=data)
             self.sms_batch_repository.update_by_id(
