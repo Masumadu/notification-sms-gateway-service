@@ -56,7 +56,7 @@ class KafkaPublisher:
 
     @classmethod
     def on_success(cls, record):
-        print(f"KafkaSuccess{record.topic, record.offset}")
+        ...
 
     @classmethod
     def on_failure(cls, exc):
