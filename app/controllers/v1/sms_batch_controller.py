@@ -57,12 +57,12 @@ class SmsBatchController:
             }
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, task)
+                self.sms_batch_repository.update_by_id(
+                    obj_id=result.id, obj_in={"status": "successful"}
+                )
             except AppException.BadRequestException:
+                self.sms_batch_repository.update_by_id(
+                    obj_id=result.id, obj_in={"status": "failed"}
+                )
                 publish_to_rabbitmq(data=task)
-            self.sms_batch_repository.update_by_id(
-                obj_id=result.id, obj_in={"status": "successful"}
-            )
-            self.sms_repository.update_by_id(
-                obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
-            )
         return None
