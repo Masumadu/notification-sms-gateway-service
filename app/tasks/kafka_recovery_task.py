@@ -13,7 +13,7 @@ def publish_to_rabbitmq(
     queue_type: str = "direct",
     task_name: str = "sms_retry_task",
 ):
-    data.get("metadata", {})["retry"] = KAFKA_RECOVERY_QUEUE
+    data["metadata"] = {**data.get("metadata", {}), "retry": KAFKA_RECOVERY_QUEUE}
     try:
         celery.send_task(
             task_name,
