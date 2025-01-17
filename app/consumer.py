@@ -44,7 +44,8 @@ if __name__ == "__main__":
         from app.repositories import SmsBatchRepository, SmsRepository
 
         for msg in consumer:
-            data = json.loads(msg.value)
+            message = json.loads(msg.value)
+            data, metadata = message.get("data"), message.get("metadata")
             sms_id = data.get("sms_id")
             total = len(data.get("recipients"))
             loguru_logger.info(
@@ -62,7 +63,7 @@ if __name__ == "__main__":
                 SmsBatchController
             )
             try:
-                sms_batch_controller.create_sms_batch(obj_data=data)
+                sms_batch_controller.create_sms_batch(obj_data=data, metadata=metadata)
                 loguru_logger.info(
                     f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | successful]\n"  # noqa
                 )
