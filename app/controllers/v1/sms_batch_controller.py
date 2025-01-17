@@ -1,4 +1,4 @@
-from app.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE, SMS_BATCH_TOPIC
+from app.constants import SMS_BATCH_SIZE, SMS_BATCH_TOPIC
 from app.core.exceptions import AppException
 from app.models import RecipientModel
 from app.producer import KafkaPublisher
@@ -16,7 +16,7 @@ class SmsBatchController:
         self.sms_batch_repository = sms_batch_repository
 
     # noinspection PyMethodMayBeStatic
-    def create_sms_batch(self, obj_data: dict, metadata: dict):
+    def create_sms_batch(self, obj_data: dict):
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
@@ -46,22 +46,19 @@ class SmsBatchController:
                     "sms_id": obj_data.get("sms_id"),
                     "batch_id": str(result.id),
                     "sender": obj_data.get("sender"),
+                    "trade_name": obj_data.get("trade_name"),
                     "recipients": batch,
                     "message": obj_data.get("message"),
                     "type": obj_data.get("type"),
                     "priority": obj_data.get("priority"),
                     "webhook_url": obj_data.get("webhook_url"),
                 },
-                "metadata": {
-                    "topic": kafka_topic,
-                    "queue": metadata.get("queue"),
-                    "retry": metadata.get("retry"),
-                },
+                "metadata": {"topic": kafka_topic},
             }
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, task)
             except AppException.BadRequestException:
-                publish_to_rabbitmq(queue=KAFKA_RECOVERY_QUEUE, data=task)
+                publish_to_rabbitmq(data=task)
             self.sms_batch_repository.update_by_id(
                 obj_id=result.id, obj_in={"status": "successful"}
             )

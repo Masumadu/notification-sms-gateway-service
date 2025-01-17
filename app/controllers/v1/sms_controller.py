@@ -7,13 +7,11 @@ from quantum_notify_auth.util import AccountTypeEnum
 from app.constants import (
     CACHE_KEY,
     DEFAULT_TRADE_NAME,
-    KAFKA_RECOVERY_QUEUE,
     SMS_BATCH_SIZE,
     SMS_REQUEST_SIZE,
     SMS_REQUEST_TOPIC,
 )
 from app.core.exceptions import AppException, HTTPException
-from app.models import SmsModel
 from app.producer import KafkaPublisher
 from app.repositories import (
     MessageTypeRepository,
@@ -57,19 +55,14 @@ class SmsController:
             user_id=user_id, msg_type=obj_data.get("type")
         )
         obj_data["priority"] = message_type.get("priority")
-        obj_data["trade_name"], obj_data["queue"] = self.message_queue(
-            auth_user=auth_user, message_type=obj_data.get("type")
-        )
+        obj_data["trade_name"] = self.trade_name(auth_user=auth_user)
         sms = self.create_sms_record(user_id=user_id, obj_data=obj_data)
+        obj_data["sms_id"] = str(sms.id)
+        obj_data["user_id"] = user_id
         if sms.total_recipients > SMS_BATCH_SIZE:
-            self.create_sms_request_task(obj_data=obj_data, sms=sms, auth_user=auth_user)
+            self.create_sms_request_task(obj_data=obj_data)
         else:
-            obj_data["sms_id"] = str(sms.id)
-            obj_data["user_id"] = user_id
-            self.sms_batch_controller.create_sms_batch(
-                obj_data=obj_data,
-                metadata={"queue": obj_data.get("queue"), "retry": KAFKA_RECOVERY_QUEUE},
-            )
+            self.sms_batch_controller.create_sms_batch(obj_data=obj_data)
         return {"id": sms.id, "is_success": True}
 
     def send_odoo_sms(self, auth_user: dict, obj_data: dict) -> dict:
@@ -137,7 +130,7 @@ class SmsController:
             }
         )
 
-    def create_sms_request_task(self, obj_data: dict, sms: SmsModel, auth_user: dict):
+    def create_sms_request_task(self, obj_data: dict):
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
@@ -148,37 +141,35 @@ class SmsController:
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             message = {
                 "data": {
-                    "user_id": auth_user.get("id"),
-                    "sms_id": str(sms.id),
-                    "sender": sms.sender,
+                    "user_id": obj_data.get("user_id"),
+                    "sms_id": obj_data.get("sms_id"),
+                    "sender": obj_data.get("sender"),
                     "trade_name": obj_data.get("trade_name"),
                     "recipients": batch,
-                    "message": sms.message,
-                    "type": sms.type,
+                    "message": obj_data.get("message"),
+                    "type": obj_data.get("type"),
                     "priority": obj_data.get("priority"),
                     "webhook_url": obj_data.get("webhook_url"),
                     "odoo": bool(obj_data.get("odoo")),
                 },
-                "metadata": {
-                    "topic": kafka_topic,
-                    "queue": obj_data.get("queue"),
-                    "retry": KAFKA_RECOVERY_QUEUE,
-                },
+                "metadata": {"topic": kafka_topic},
             }
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, message)
             except AppException.BadRequestException:
-                publish_to_rabbitmq(queue=KAFKA_RECOVERY_QUEUE, data=message)
-        self.sms_repository.update_by_id(obj_id=sms.id, obj_in={"status": "successful"})
+                publish_to_rabbitmq(data=message)
+        self.sms_repository.update_by_id(
+            obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
+        )
         return None
 
     # noinspection PyMethodMayBeStatic
-    def message_queue(self, auth_user: dict, message_type: str):
+    def trade_name(self, auth_user: dict):
         if auth_user.get("type") == AccountTypeEnum.business_account_user.value:
             trade_name = auth_user.get("business").get("trade_name")
         else:
             trade_name = DEFAULT_TRADE_NAME
-        return trade_name, f"{trade_name}_{message_type}".lower()
+        return trade_name
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict

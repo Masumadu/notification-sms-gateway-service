@@ -3,15 +3,17 @@ from kombu import Exchange, Queue
 from kombu import exceptions as kombu_exc
 
 from app.celery_app import celery
+from app.constants import KAFKA_RECOVERY_QUEUE
 from app.core.exceptions import AppException
 
 
 def publish_to_rabbitmq(
     data: dict,
-    queue: str,
+    queue: str = KAFKA_RECOVERY_QUEUE,
     queue_type: str = "direct",
     task_name: str = "sms_retry_task",
 ):
+    data.get("metadata", {})["retry"] = KAFKA_RECOVERY_QUEUE
     try:
         celery.send_task(
             task_name,
