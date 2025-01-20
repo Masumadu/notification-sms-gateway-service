@@ -42,7 +42,7 @@ class SendSmsSchema(BaseModel):
     sender: str
     recipients: List[Annotated[str, BeforeValidator(validate_phone_number)]]
     message: str = Field(max_length=SMS_CHARACTER_LIMIT)
-    type: str
+    type: str = "generic"
     tags: List[str] = None
     webhook_url: str = None
 
