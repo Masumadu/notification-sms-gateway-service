@@ -24,6 +24,7 @@ class SmsTestData:
             "recipients": ["0500228274"],
             "tags": ["order"],
             "type": type_,
+            "priority": "low",
             "message": "string",
             "webhook_url": "https://example.com/webhook",
         }
@@ -34,6 +35,7 @@ class SmsTestData:
             "recipients": [{"uuid": str(uuid.uuid4()), "number": "0500228274"}],
             "tags": ["order"],
             "type": type_,
+            "priority": "low",
             "message": "string",
             "webhook_url": "https://example.com/webhook",
         }

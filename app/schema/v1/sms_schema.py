@@ -1,7 +1,7 @@
 import uuid
 from datetime import date as ddate
 from datetime import datetime
-from typing import List, Union
+from typing import List, Literal, Union
 
 from fastapi import Query
 from pydantic import BaseModel, Field
@@ -42,6 +42,7 @@ class SendSmsSchema(BaseModel):
     sender: str
     recipients: List[Annotated[str, BeforeValidator(validate_phone_number)]]
     message: str = Field(max_length=SMS_CHARACTER_LIMIT)
+    priority: Literal["low", "high"]
     type: str = "generic"
     tags: List[str] = None
     webhook_url: str = None
