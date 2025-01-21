@@ -27,8 +27,9 @@ class SmsSchema(BaseModel):
     user_id: uuid.UUID
     sender: str
     message: str
-    type: str
+    priority: str
     tags: Union[List[str], None]
+    require_callback: bool
     is_scheduled: bool
     scheduled_date: Union[datetime, None]
     total_recipients: int
@@ -43,7 +44,6 @@ class SendSmsSchema(BaseModel):
     recipients: List[Annotated[str, BeforeValidator(validate_phone_number)]]
     message: str = Field(max_length=SMS_CHARACTER_LIMIT)
     priority: Literal["low", "high"]
-    type: str = "generic"
     tags: List[str] = None
     webhook_url: str = None
 

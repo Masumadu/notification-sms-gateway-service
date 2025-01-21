@@ -3,7 +3,7 @@ from app.core.exceptions import AppException
 from app.models import RecipientModel
 from app.producer import KafkaPublisher
 from app.repositories import SmsBatchRepository, SmsRepository
-from app.utils import alphanumeric_string, load_in_batches
+from app.utils import load_in_batches
 
 
 class SmsBatchController:
@@ -21,10 +21,7 @@ class SmsBatchController:
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
-        kafka_sender = alphanumeric_string(obj_data.get("trade_name"))
-        kafka_topic = SMS_BATCH_TOPIC.format(
-            f"{kafka_sender}_{obj_data.get('type')}"
-        ).upper()
+        kafka_topic = SMS_BATCH_TOPIC.upper()
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             result = self.sms_batch_repository.create(
                 obj_in={
@@ -46,10 +43,8 @@ class SmsBatchController:
                     "sms_id": obj_data.get("sms_id"),
                     "batch_id": str(result.id),
                     "sender": obj_data.get("sender"),
-                    "trade_name": obj_data.get("trade_name"),
                     "recipients": batch,
                     "message": obj_data.get("message"),
-                    "type": obj_data.get("type"),
                     "priority": obj_data.get("priority"),
                     "webhook_url": obj_data.get("webhook_url"),
                 },
@@ -65,4 +60,7 @@ class SmsBatchController:
                     obj_id=result.id, obj_in={"status": "failed"}
                 )
                 publish_to_rabbitmq(data=task)
+        self.sms_repository.update_by_id(
+            obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
+        )
         return None

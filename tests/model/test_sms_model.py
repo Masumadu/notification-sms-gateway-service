@@ -15,7 +15,7 @@ class TestSmsModel(BaseTestCase):
         assert hasattr(result, "sender")
         assert hasattr(result, "message")
         assert hasattr(result, "tags")
-        assert hasattr(result, "type")
+        assert hasattr(result, "priority")
         assert hasattr(result, "is_scheduled")
         assert hasattr(result, "scheduled_date")
         assert hasattr(result, "status")

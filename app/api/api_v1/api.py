@@ -16,6 +16,7 @@ def init_api_v1(app: FastAPI):
         router=message_type_router,
         tags=["Sms Message Type"],
         prefix=message_type_base_url,
+        include_in_schema=False,
     )
     app.include_router(
         router=sender_id_router, tags=["Sms Sender Id"], prefix=sender_id_base_url

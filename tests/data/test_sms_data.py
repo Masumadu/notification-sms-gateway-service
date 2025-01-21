@@ -9,7 +9,7 @@ class SmsTestData:
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "sender": "newgas",
             "message": "string",
-            "type": "otp",
+            "priority": "low",
             "is_scheduled": True,
             "scheduled_date": "2023-07-10T15:41:23.136Z",
             "total_recipients": 1,
@@ -18,23 +18,21 @@ class SmsTestData:
             "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
         }
 
-    def send_sms(self, type_: str, sender: str):
+    def send_sms(self, sender: str):
         return {
             "sender": sender,
             "recipients": ["0500228274"],
             "tags": ["order"],
-            "type": type_,
             "priority": "low",
             "message": "string",
             "webhook_url": "https://example.com/webhook",
         }
 
-    def send_sms_odoo(self, type_: str, sender: str):
+    def send_sms_odoo(self, sender: str):
         return {
             "sender": sender,
             "recipients": [{"uuid": str(uuid.uuid4()), "number": "0500228274"}],
             "tags": ["order"],
-            "type": type_,
             "priority": "low",
             "message": "string",
             "webhook_url": "https://example.com/webhook",
@@ -68,7 +66,7 @@ class SmsTestData:
             "sender": "newgas",
             "recipients": ["0500228274"],
             "tags": ["order"],
-            "type": "otp",
+            "priority": "high",
             "message": "string",
             "webhook_url": "https://example.com/webhook",
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",

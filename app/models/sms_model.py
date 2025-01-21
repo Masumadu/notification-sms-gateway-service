@@ -14,7 +14,7 @@ class SmsModel(Base, BaseModel):
     user_id = sa.Column(sa.UUID, nullable=False, index=True)
     sender = sa.Column(sa.String, nullable=False, index=True)
     message = sa.Column(sa.String, nullable=False)
-    type = sa.Column(sa.String, nullable=False)
+    priority = sa.Column(sa.String, nullable=False, server_default="high")
     tags = sa.Column(JSONB)
     is_scheduled = sa.Column(sa.Boolean, nullable=False, default=False)
     scheduled_date = sa.Column(sa.DateTime(timezone=True))

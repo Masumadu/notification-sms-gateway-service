@@ -17,10 +17,7 @@ class TestSmsView(BaseTestCase):
             response = test_client.post(
                 f"{sms_base_url}/send",
                 headers=self.headers,
-                json=self.sms_test_data.send_sms(
-                    type_=self.message_type_model.type,
-                    sender=self.sender_id_model.sender,
-                ),
+                json=self.sms_test_data.send_sms(sender=self.sender_id_model.sender),
             )
         response_data = response.json()
         assert response_data
@@ -37,8 +34,7 @@ class TestSmsView(BaseTestCase):
                 f"{sms_base_url}/send/odoo",
                 headers=self.headers,
                 json=self.sms_test_data.send_sms_odoo(
-                    type_=self.message_type_model.type,
-                    sender=self.sender_id_model.sender,
+                    sender=self.sender_id_model.sender
                 ),
             )
         response_data = response.json()

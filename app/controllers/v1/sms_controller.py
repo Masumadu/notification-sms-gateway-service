@@ -2,15 +2,8 @@ import json
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from quantum_notify_auth.util import AccountTypeEnum
 
-from app.constants import (
-    CACHE_KEY,
-    DEFAULT_TRADE_NAME,
-    SMS_BATCH_SIZE,
-    SMS_REQUEST_SIZE,
-    SMS_REQUEST_TOPIC,
-)
+from app.constants import CACHE_KEY, SMS_BATCH_SIZE, SMS_BULK_TOPIC, SMS_REQUEST_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.producer import KafkaPublisher
 from app.repositories import (
@@ -20,9 +13,9 @@ from app.repositories import (
     SmsBatchRepository,
     SmsRepository,
 )
-from app.schema.v1 import MessageTypeSchema, SenderIdSchema
+from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
-from app.utils import alphanumeric_string, load_in_batches, remove_none_fields
+from app.utils import load_in_batches, remove_none_fields
 
 from .sms_batch_controller import SmsBatchController
 
@@ -48,19 +41,16 @@ class SmsController:
         self.cache_key = "sms_{}_{}"
 
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
-        user_id = auth_user.get("id")
-        obj_data["type"] = obj_data.get("type").lower()
-        self.validate_sender(user_id=user_id, sender=obj_data.get("sender"))
-        message_type = self.validate_message_type(
-            user_id=user_id, msg_type=obj_data.get("type")
+        obj_data["user_id"] = auth_user.get("id")
+        obj_data["priority"] = f"{obj_data.get('priority')}_priority"
+        self.validate_sender(
+            user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
-        obj_data["priority"] = message_type.get("priority")
-        obj_data["trade_name"] = self.trade_name(auth_user=auth_user)
-        sms = self.create_sms_record(user_id=user_id, obj_data=obj_data)
+        sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
-        obj_data["user_id"] = user_id
         if sms.total_recipients > SMS_BATCH_SIZE:
-            self.create_sms_request_task(obj_data=obj_data)
+            obj_data["priority"] = "bulk"
+            self.bulk_request(obj_data=obj_data)
         else:
             self.sms_batch_controller.create_sms_batch(obj_data=obj_data)
         return {"id": sms.id, "is_success": True}
@@ -92,62 +82,34 @@ class SmsController:
         self.redis_service.set(name=CACHE_KEY.format(user_id, sender), value=value)
         return value
 
-    def validate_message_type(self, msg_type: str, user_id: str):
-        try:
-            message_type = self.redis_service.get(
-                CACHE_KEY.format(user_id, msg_type),
-            ) or self.message_type(msg_type, user_id)
-        except HTTPException:
-            message_type = self.message_type(msg_type, user_id)
-        message_type = json.loads(message_type)
-        if not message_type.get("is_active"):
-            raise AppException.BadRequestException(
-                error_message=f"MessageTypeError({msg_type}) not activated"
-            )
-        return message_type
-
-    # noinspection PyMethodMayBeStatic
-    def message_type(self, msg_type: str, user_id: str):
-        message_type = self.message_type_repository.find(
-            filter_param={"user_id": user_id, "type": msg_type}
-        )
-        value = MessageTypeSchema.model_validate(message_type).model_dump_json()
-        self.redis_service.set(name=CACHE_KEY.format(user_id, msg_type), value=value)
-        return value
-
-    def create_sms_record(self, user_id: str, obj_data: dict):
+    def create_sms_record(self, obj_data: dict):
         return self.sms_repository.create(
             obj_in={
-                "user_id": user_id,
+                "user_id": obj_data.get("user_id"),
                 "sender": obj_data.get("sender"),
                 "message": obj_data.get("message"),
-                "type": obj_data.get("type"),
+                "priority": obj_data.get("priority"),
                 "tags": obj_data.get("tags"),
                 "total_recipients": len(obj_data.get("recipients")),
                 "require_callback": bool(obj_data.get("webhook_url")),
-                "created_by": user_id,
-                "updated_by": user_id,
+                "created_by": obj_data.get("user_id"),
+                "updated_by": obj_data.get("user_id"),
             }
         )
 
-    def create_sms_request_task(self, obj_data: dict):
+    def bulk_request(self, obj_data: dict):
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
-        kafka_sender = alphanumeric_string(obj_data.get("trade_name"))
-        kafka_topic = SMS_REQUEST_TOPIC.format(
-            f"{kafka_sender}_{obj_data.get('type')}"
-        ).upper()
+        kafka_topic = SMS_BULK_TOPIC.upper()
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             message = {
                 "data": {
                     "user_id": obj_data.get("user_id"),
                     "sms_id": obj_data.get("sms_id"),
                     "sender": obj_data.get("sender"),
-                    "trade_name": obj_data.get("trade_name"),
                     "recipients": batch,
                     "message": obj_data.get("message"),
-                    "type": obj_data.get("type"),
                     "priority": obj_data.get("priority"),
                     "webhook_url": obj_data.get("webhook_url"),
                     "odoo": bool(obj_data.get("odoo")),
@@ -162,14 +124,6 @@ class SmsController:
             obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
         )
         return None
-
-    # noinspection PyMethodMayBeStatic
-    def trade_name(self, auth_user: dict):
-        if auth_user.get("type") == AccountTypeEnum.business_account_user.value:
-            trade_name = auth_user.get("business").get("trade_name")
-        else:
-            trade_name = DEFAULT_TRADE_NAME
-        return trade_name
 
     def get_all_sms(
         self, auth_user: dict, page_params: Params, query_params: dict

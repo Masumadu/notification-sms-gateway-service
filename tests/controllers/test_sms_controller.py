@@ -13,9 +13,7 @@ class TestSmsController(BaseTestCase):
     def test_send_sms(self, test_app):
         result = self.sms_controller.send_sms(
             auth_user=self.user_service_find_user(user_id=self.sms_model.user_id).json(),
-            obj_data=self.sms_test_data.send_sms(
-                type_=self.message_type_model.type, sender=self.sender_id_model.sender
-            ),
+            obj_data=self.sms_test_data.send_sms(sender=self.sender_id_model.sender),
         )
         assert result
         assert isinstance(result, dict)
@@ -25,7 +23,7 @@ class TestSmsController(BaseTestCase):
         result = self.sms_controller.send_odoo_sms(
             auth_user=self.user_service_find_user(user_id=self.sms_model.user_id).json(),
             obj_data=self.sms_test_data.send_sms_odoo(
-                type_=self.message_type_model.type, sender=self.sender_id_model.sender
+                sender=self.sender_id_model.sender
             ),
         )
         assert result
