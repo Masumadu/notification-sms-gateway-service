@@ -48,7 +48,7 @@ class SmsController:
         )
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
-        if sms.total_recipients < SMS_BATCH_SIZE:
+        if sms.total_recipients > SMS_BATCH_SIZE:
             obj_data["priority"] = "bulk"
             self.bulk_request(obj_data=obj_data)
         else:
