@@ -1,4 +1,4 @@
-from app.constants import SMS_BATCH_SIZE, SMS_BATCH_TOPIC
+from app.constants import SMS_BATCH_SIZE
 from app.core.exceptions import AppException
 from app.models import RecipientModel
 from app.producer import KafkaPublisher
@@ -21,7 +21,7 @@ class SmsBatchController:
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
-        kafka_topic = SMS_BATCH_TOPIC.upper()
+        kafka_topic = obj_data.get("priority").upper()
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
             result = self.sms_batch_repository.create(
                 obj_in={
@@ -37,7 +37,7 @@ class SmsBatchController:
                 user_id=user_id,
                 odoo=obj_data.get("odoo"),
             )
-            task = {
+            message = {
                 "data": {
                     "user_id": user_id,
                     "sms_id": obj_data.get("sms_id"),
@@ -51,7 +51,7 @@ class SmsBatchController:
                 "metadata": {"topic": kafka_topic},
             }
             try:
-                KafkaPublisher.publish_to_kafka(kafka_topic, task)
+                KafkaPublisher.publish_to_kafka(kafka_topic, message)
                 self.sms_batch_repository.update_by_id(
                     obj_id=result.id, obj_in={"status": "successful"}
                 )
@@ -59,7 +59,7 @@ class SmsBatchController:
                 self.sms_batch_repository.update_by_id(
                     obj_id=result.id, obj_in={"status": "failed"}
                 )
-                publish_to_rabbitmq(data=task)
+                publish_to_rabbitmq(data=message)
         self.sms_repository.update_by_id(
             obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
         )

@@ -11,7 +11,6 @@ SMS_REQUEST_SIZE = 50000
 SMS_BATCH_SIZE = 1000
 KAFKA_RECOVERY_QUEUE = "kafka_recovery"
 SMS_BULK_TOPIC = "bulk_request"
-SMS_BATCH_TOPIC = "batch_request"
 CACHE_KEY = "sms_{}_{}"
 
 

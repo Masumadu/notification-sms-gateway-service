@@ -3,7 +3,7 @@ import json
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 
-from app.constants import CACHE_KEY, SMS_BATCH_SIZE, SMS_BULK_TOPIC, SMS_REQUEST_SIZE
+from app.constants import CACHE_KEY, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from app.core.exceptions import AppException, HTTPException
 from app.producer import KafkaPublisher
 from app.repositories import (
@@ -48,7 +48,7 @@ class SmsController:
         )
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
-        if sms.total_recipients > SMS_BATCH_SIZE:
+        if sms.total_recipients < SMS_BATCH_SIZE:
             obj_data["priority"] = "bulk"
             self.bulk_request(obj_data=obj_data)
         else:
@@ -101,7 +101,7 @@ class SmsController:
         from app.tasks import publish_to_rabbitmq
 
         recipients = obj_data.get("recipients")
-        kafka_topic = SMS_BULK_TOPIC.upper()
+        kafka_topic = f"{obj_data.get('priority')}_request".upper()
         for batch in load_in_batches(data=recipients, size=SMS_REQUEST_SIZE):
             message = {
                 "data": {
