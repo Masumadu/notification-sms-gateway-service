@@ -42,12 +42,12 @@ class SmsController:
 
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
         obj_data["user_id"] = auth_user.get("id")
-        obj_data["priority"] = f"{obj_data.get('priority')}_priority"
         self.validate_sender(
             user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
+        obj_data["priority"] = f"{obj_data.get('priority')}_priority"
         if sms.total_recipients > SMS_BATCH_SIZE:
             obj_data["priority"] = "bulk"
             self.bulk_request(obj_data=obj_data)
