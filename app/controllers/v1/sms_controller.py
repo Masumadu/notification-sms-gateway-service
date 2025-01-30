@@ -15,7 +15,7 @@ from app.repositories import (
 )
 from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
-from app.utils import load_in_batches, remove_none_fields
+from app.utils import load_in_batches, remove_duplicates, remove_none_fields
 
 from .sms_batch_controller import SmsBatchController
 
@@ -45,6 +45,7 @@ class SmsController:
         self.validate_sender(
             user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
+        obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
         obj_data["priority"] = f"{obj_data.get('priority')}_priority"
