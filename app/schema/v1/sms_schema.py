@@ -1,7 +1,7 @@
 import uuid
 from datetime import date as ddate
 from datetime import datetime
-from typing import List, Literal, Union
+from typing import List, Literal, Optional, Union
 
 from fastapi import Query
 from pydantic import BaseModel, Field
@@ -34,6 +34,13 @@ class SmsSchema(BaseModel):
     scheduled_date: Union[datetime, None]
     total_recipients: int
     status: Union[str, None]
+    created_at: datetime
+    created_by: str
+    updated_at: datetime
+    updated_by: str
+    is_deleted: bool
+    deleted_by: Optional[str]
+    deleted_at: Optional[datetime]
 
     class Config:
         orm_mode = True
@@ -72,6 +79,13 @@ class SmsBatchSchema(BaseModel):
     sms_id: uuid.UUID
     total_recipients: int
     status: Union[str, None]
+    created_at: datetime
+    created_by: str
+    updated_at: datetime
+    updated_by: str
+    is_deleted: bool
+    deleted_by: Optional[str]
+    deleted_at: Optional[datetime]
 
     class Config:
         orm_mode = True
@@ -81,6 +95,13 @@ class RecipientSchema(BaseModel):
     id: uuid.UUID
     batch_id: uuid.UUID
     phone: str
+    created_at: datetime
+    created_by: str
+    updated_at: datetime
+    updated_by: str
+    is_deleted: bool
+    deleted_by: Optional[str]
+    deleted_at: Optional[datetime]
 
     class Config:
         orm_mode = True
@@ -89,7 +110,14 @@ class RecipientSchema(BaseModel):
 class RecipientSmsSchema(BaseModel):
     id: uuid.UUID
     phone: str
-    message: Union[SmsSchema, None]
+    sms: Union[SmsSchema, None]
+    created_at: datetime
+    created_by: str
+    updated_at: datetime
+    updated_by: str
+    is_deleted: bool
+    deleted_by: Optional[str]
+    deleted_at: Optional[datetime]
 
     class Config:
         orm_mode = True

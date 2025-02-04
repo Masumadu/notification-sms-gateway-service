@@ -33,7 +33,7 @@ class RecipientModel(Base, BaseModel):
             db_session.commit()
 
     @property
-    def message(self):
+    def sms(self):
         with get_db_session() as db_session:
             result = (
                 db_session.query(SmsModel)
