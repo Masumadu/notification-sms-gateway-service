@@ -12,7 +12,7 @@ def validate_phone_number(phone_number: str):
     # reminder: check if phone number is in international format
     international_format = re.fullmatch("|".join(split_regex[2:]), phone_number)
     if not local_format and not international_format:
-        raise AppException.ValidationException("invalid phone number format")
+        raise AppException.ValidationException(f"ValidationError({phone_number})")
     # reminder: convert local format to international format
     if local_format:
         phone_number = re.sub(r"^0", "+233", phone_number)
@@ -32,5 +32,5 @@ def is_gsm_7(text):
     )
     for char in text:
         if char not in GSM_CHARACTER_TABLE:
-            raise AppException.ValidationException(f"Character({char}) Encoding Error")
+            raise AppException.ValidationException(f"CharacterEncodingError({char})")
     return text
