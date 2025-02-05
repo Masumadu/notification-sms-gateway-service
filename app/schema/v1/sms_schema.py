@@ -62,7 +62,7 @@ class SendSmsSchema(BaseModel):
 
 class OdooRecipients(BaseModel):
     uuid: str
-    number: Annotated[str, BeforeValidator(validate_phone_number)]
+    number: str
 
 
 class SendOdooSmsSchema(SendSmsSchema):
