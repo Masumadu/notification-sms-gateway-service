@@ -20,8 +20,6 @@ RUN pip install --prefix=/install -r /requirements.txt
 
 COPY qnotify_pkg.txt /qnotify_pkg.txt
 
-RUN echo "Installing Package From: $branch"
-
 RUN pip install --prefix=/install git+https://$token@$repo@$branch
 
 FROM base

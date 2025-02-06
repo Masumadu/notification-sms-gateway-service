@@ -2,7 +2,7 @@ import json
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from quantum_notify_auth.constants import SMS_BATCH_SIZE, SMS_CACHE_KEY, SMS_REQUEST_SIZE
+from quantum_notify_auth.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from quantum_notify_auth.exceptions import AppException, HTTPException
 from quantum_notify_auth.utils import (
     load_in_batches,
@@ -64,7 +64,7 @@ class SmsController:
     def validate_sender(self, user_id: str, sender: str):
         try:
             sender_id = self.redis_service.get(
-                SMS_CACHE_KEY.format(user_id, sender)
+                self.cache_key.format(user_id, sender)
             ) or self.sender(sender, user_id)
         except HTTPException:
             sender_id = self.sender(sender, user_id)
@@ -81,7 +81,7 @@ class SmsController:
             filter_param={"user_id": user_id, "sender": sender}
         )
         value = SenderIdSchema.model_validate(sender_id).model_dump_json()
-        self.redis_service.set(name=SMS_CACHE_KEY.format(user_id, sender), value=value)
+        self.redis_service.set(name=self.cache_key.format(user_id, sender), value=value)
         return value
 
     def create_sms_record(self, obj_data: dict):
