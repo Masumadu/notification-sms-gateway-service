@@ -6,9 +6,9 @@ RUN apt-get update && apt-get upgrade -y && apt-get install python3-dev -y && ap
 
 RUN apt-get install -y git
 
-ARG username=username
 ARG token=token
 ARG repo=repo
+ARG branch=branch
 
 RUN mkdir /install
 
@@ -18,11 +18,11 @@ COPY requirements.txt /requirements.txt
 
 RUN pip install --prefix=/install -r /requirements.txt
 
-ARG cache="cache_date"
+COPY qnotify_pkg.txt /qnotify_pkg.txt
 
-RUN git clone https://$username:$token@$repo auth
+RUN echo "Installing Package From: $branch"
 
-RUN pip install --prefix=/install ./auth
+RUN pip install --prefix=/install git+https://$token@$repo@$branch
 
 FROM base
 

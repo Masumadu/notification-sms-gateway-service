@@ -42,9 +42,9 @@ jobs:
           --output "type=registry,push=true" \
           --cache-to=type=registry,ref=ghcr.io/blueray-automation/quantum-notification-sms-gateway-service:cache,mode=max \
           --cache-from=type=registry,ref=ghcr.io/blueray-automation/quantum-notification-sms-gateway-service:cache \
-          --build-arg username=${{ secrets.USERNAME }} \
           --build-arg token=${{ secrets.TOKEN }} \
           --build-arg repo=${{ secrets.REPO }} \
+          --build-arg branch=$BRANCH_NAME \
           -t ghcr.io/blueray-automation/quantum-notification-sms-gateway-service:$CI_TAG \
           -t privatedr.quantumgroupgh.com/quantum-notification-sms-gateway-service:$CI_TAG \
           .

@@ -2,12 +2,16 @@ import json
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
+from quantum_notify_auth.constants import SMS_BATCH_SIZE, SMS_CACHE_KEY, SMS_REQUEST_SIZE
+from quantum_notify_auth.exceptions import AppException, HTTPException
+from quantum_notify_auth.utils import (
+    load_in_batches,
+    remove_duplicates,
+    remove_none_fields,
+)
 
-from app.constants import CACHE_KEY, SMS_BATCH_SIZE, SMS_REQUEST_SIZE
-from app.core.exceptions import AppException, HTTPException
 from app.producer import KafkaPublisher
 from app.repositories import (
-    MessageTypeRepository,
     RecipientRepository,
     SenderIdRepository,
     SmsBatchRepository,
@@ -15,7 +19,6 @@ from app.repositories import (
 )
 from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
-from app.utils import load_in_batches, remove_duplicates, remove_none_fields
 
 from .sms_batch_controller import SmsBatchController
 
@@ -26,7 +29,6 @@ class SmsController:
         sms_repository: SmsRepository,
         sms_batch_repository: SmsBatchRepository,
         recipient_repository: RecipientRepository,
-        message_type_repository: MessageTypeRepository,
         sender_id_repository: SenderIdRepository,
         sms_batch_controller: SmsBatchController,
         redis_service: RedisService,
@@ -34,7 +36,6 @@ class SmsController:
         self.sms_repository = sms_repository
         self.sms_batch_repository = sms_batch_repository
         self.recipient_repository = recipient_repository
-        self.message_type_repository = message_type_repository
         self.sender_id_repository = sender_id_repository
         self.sms_batch_controller = sms_batch_controller
         self.redis_service = redis_service
@@ -63,7 +64,7 @@ class SmsController:
     def validate_sender(self, user_id: str, sender: str):
         try:
             sender_id = self.redis_service.get(
-                CACHE_KEY.format(user_id, sender)
+                SMS_CACHE_KEY.format(user_id, sender)
             ) or self.sender(sender, user_id)
         except HTTPException:
             sender_id = self.sender(sender, user_id)
@@ -80,7 +81,7 @@ class SmsController:
             filter_param={"user_id": user_id, "sender": sender}
         )
         value = SenderIdSchema.model_validate(sender_id).model_dump_json()
-        self.redis_service.set(name=CACHE_KEY.format(user_id, sender), value=value)
+        self.redis_service.set(name=SMS_CACHE_KEY.format(user_id, sender), value=value)
         return value
 
     def create_sms_record(self, obj_data: dict):

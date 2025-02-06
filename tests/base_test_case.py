@@ -3,30 +3,18 @@ import os
 import fakeredis
 import pytest
 from fastapi.testclient import TestClient
+from quantum_notify_auth import constants
 
-from app import constants
-from app.controllers.v1 import (
-    MessageTypeController,
-    SenderIdController,
-    SmsBatchController,
-    SmsController,
-)
+from app.controllers.v1 import SenderIdController, SmsBatchController, SmsController
 from app.core.database import Base, engine, get_db_session
-from app.models import (
-    MessageTypeModel,
-    RecipientModel,
-    SenderIdModel,
-    SmsBatchModel,
-    SmsModel,
-)
+from app.models import RecipientModel, SenderIdModel, SmsBatchModel, SmsModel
 from app.repositories import (
-    MessageTypeRepository,
     RecipientRepository,
     SenderIdRepository,
     SmsBatchRepository,
     SmsRepository,
 )
-from tests.data import MessageTypeTestData, SenderIdTestData, SmsTestData
+from tests.data import SenderIdTestData, SmsTestData
 from tests.utils import MockSideEffects
 
 
@@ -58,11 +46,6 @@ class BaseTestCase(MockSideEffects):
             **self.sms_test_data.existing_sms_recipient
         )
         self.commit_data_model(self.sms_recipient_model)
-        self.message_type_test_data = MessageTypeTestData()
-        self.message_type_model = MessageTypeModel(
-            **self.message_type_test_data.existing_type
-        )
-        self.commit_data_model(self.message_type_model)
         self.sender_id_test_data = SenderIdTestData()
         self.sender_id_model = SenderIdModel(
             **self.sender_id_test_data.existing_sender_id
@@ -79,12 +62,7 @@ class BaseTestCase(MockSideEffects):
         self.sms_repository = SmsRepository()
         self.sms_batch_repository = SmsBatchRepository()
         self.recipient_repository = RecipientRepository()
-        self.message_type_repository = MessageTypeRepository()
         self.sender_id_repository = SenderIdRepository()
-        self.message_type_controller = MessageTypeController(
-            message_type_repository=self.message_type_repository,
-            redis_service=redis_instance,
-        )
         self.sender_id_controller = SenderIdController(
             sender_id_repository=self.sender_id_repository, redis_service=redis_instance
         )
@@ -97,7 +75,6 @@ class BaseTestCase(MockSideEffects):
             sms_batch_repository=self.sms_batch_repository,
             recipient_repository=self.recipient_repository,
             sender_id_repository=self.sender_id_repository,
-            message_type_repository=self.message_type_repository,
             sms_batch_controller=self.sms_batch_controller,
             redis_service=redis_instance,
         )
@@ -108,7 +85,7 @@ class BaseTestCase(MockSideEffects):
             fakeredis.FakeStrictRedis(decode_responses=True),
         )
         self.jwt_decode = mocker.patch(
-            "quantum_notify_auth.util.jwt.decode",
+            "quantum_notify_auth.utils.util.jwt.decode",
             return_value=self.mock_decode_token(str(self.sms_model.user_id)),
         )
         mocker.patch("app.core.log.MailHandler.send_mail")

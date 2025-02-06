@@ -3,11 +3,10 @@ import uuid
 import pinject
 from fastapi import APIRouter, Depends, Request
 from fastapi_pagination import Page, Params
-from quantum_notify_auth import AuthorizeRequest
+from quantum_notify_auth.auth import AuthorizeRequest
 
 from app.controllers.v1 import SmsBatchController, SmsController
 from app.repositories import (
-    MessageTypeRepository,
     RecipientRepository,
     SenderIdRepository,
     SmsBatchRepository,
@@ -37,7 +36,6 @@ obj_graph = pinject.new_object_graph(
         RecipientRepository,
         SmsBatchRepository,
         SenderIdRepository,
-        MessageTypeRepository,
         RedisService,
     ],
 )

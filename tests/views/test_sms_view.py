@@ -6,7 +6,7 @@ from app.api.api_v1.endpoints.sms_view import sms_base_url
 from tests.base_test_case import BaseTestCase
 
 
-@mock.patch("quantum_notify_auth.inter_service_request.DataRequest.http_request")
+@mock.patch("quantum_notify_auth.utils.service_request.DataRequest.http_request")
 class TestSmsView(BaseTestCase):
     @pytest.mark.view
     def test_send_sms(self, mock_service_request, test_app):

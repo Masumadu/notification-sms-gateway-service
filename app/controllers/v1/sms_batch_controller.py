@@ -1,9 +1,10 @@
-from app.constants import SMS_BATCH_SIZE
-from app.core.exceptions import AppException
+from quantum_notify_auth.constants import SMS_BATCH_SIZE
+from quantum_notify_auth.exceptions import AppException
+from quantum_notify_auth.utils import load_in_batches
+
 from app.models import RecipientModel
 from app.producer import KafkaPublisher
 from app.repositories import SmsBatchRepository, SmsRepository
-from app.utils import load_in_batches
 
 
 class SmsBatchController:
