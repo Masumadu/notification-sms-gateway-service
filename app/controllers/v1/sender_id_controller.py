@@ -2,7 +2,6 @@ from datetime import datetime
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from quantum_notify_auth.constants import SMS_CACHE_KEY
 from quantum_notify_auth.utils import remove_none_fields
 
 from app.repositories import SenderIdRepository
@@ -16,6 +15,7 @@ class SenderIdController:
     ):
         self.sender_id_repository = sender_id_repository
         self.redis_service = redis_service
+        self.sms_cache = "sms_{}_{}"
 
     def add_sender_id(self, auth_user: dict, obj_data: dict):
         user_id = auth_user.get("id")
@@ -54,7 +54,7 @@ class SenderIdController:
             },
         )
         self.redis_service.delete(
-            SMS_CACHE_KEY.format(sender_id.user_id, sender_id.sender)
+            self.sms_cache.format(sender_id.user_id, sender_id.sender)
         )
         return None
 
@@ -69,7 +69,7 @@ class SenderIdController:
             },
         )
         self.redis_service.set(
-            name=SMS_CACHE_KEY.format(sender_id.user_id, sender_id.sender),
+            name=self.sms_cache.format(sender_id.user_id, sender_id.sender),
             value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
         )
         return sender_id
