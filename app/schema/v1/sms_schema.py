@@ -7,7 +7,7 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 from pydantic.functional_validators import BeforeValidator, field_validator
 from quantum_notify_auth.constants import SMS_CHARACTER_LIMIT, SortOrderEnum
-from quantum_notify_auth.utils import is_gsm_7, validate_phone_number
+from quantum_notify_auth.utils import is_gsm_7, remove_white_space
 from typing_extensions import Annotated
 
 
@@ -47,7 +47,7 @@ class SmsSchema(BaseModel):
 
 class SendSmsSchema(BaseModel):
     sender: str
-    recipients: List[Annotated[str, BeforeValidator(validate_phone_number)]]
+    recipients: List[Annotated[str, BeforeValidator(remove_white_space)]]
     message: str = Field(max_length=SMS_CHARACTER_LIMIT)
     priority: Literal["low", "high"]
     tags: List[str] = None
@@ -61,7 +61,7 @@ class SendSmsSchema(BaseModel):
 
 class OdooRecipients(BaseModel):
     uuid: str
-    number: str
+    number: Annotated[str, BeforeValidator(remove_white_space)]
 
 
 class SendOdooSmsSchema(SendSmsSchema):
