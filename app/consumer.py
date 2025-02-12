@@ -66,7 +66,7 @@ if __name__ == "__main__":
                     f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | successful]\n"  # noqa
                 )
             except AppExceptionCase:
-                loguru_logger.info(
+                loguru_logger.error(
                     f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | failed]"  # noqa
                 )
             consumer.commit()
