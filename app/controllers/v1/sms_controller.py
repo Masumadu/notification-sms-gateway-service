@@ -8,6 +8,7 @@ from quantum_notify_auth.utils import (
     load_in_batches,
     remove_duplicates,
     remove_none_fields,
+    generate_sms_limit_cache_key
 )
 
 from app.producer import KafkaPublisher
@@ -21,6 +22,7 @@ from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
 
 from .sms_batch_controller import SmsBatchController
+from config import settings
 
 
 class SmsController:
@@ -47,6 +49,18 @@ class SmsController:
             user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
         obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
+        sms_limit_cache_key = generate_sms_limit_cache_key(obj_data["user_id"])
+        
+        current_sms_count = int(self.redis_service.get(sms_limit_cache_key) or 0)
+        if current_sms_count >= settings.max_sms_limit:
+            raise AppException.BadRequestException(
+                error_message=f"SMS Limit reached for the month for {obj_data['user_id']}."
+        )
+        obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
+        if len(obj_data["recipients"]) > settings.max_sms_limit:
+            raise AppException.BadRequestException(
+                error_message=f"You can send SMS to a maximum of {settings.max_sms_limit} recipients"
+            )
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
         obj_data["priority"] = f"{obj_data.get('priority')}_priority"
