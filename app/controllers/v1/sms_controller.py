@@ -23,6 +23,7 @@ from app.services import RedisService
 
 from .sms_batch_controller import SmsBatchController
 from config import settings
+from datetime import datetime
 
 
 class SmsController:
@@ -51,16 +52,22 @@ class SmsController:
         obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
         sms_limit_cache_key = generate_sms_limit_cache_key(obj_data["user_id"])
         
-        current_sms_count = int(self.redis_service.get(sms_limit_cache_key) or 0)
-        if current_sms_count >= settings.max_sms_limit:
+        success_sms_count = int(self.redis_service.get(sms_limit_cache_key) or 0)
+        remaining_sms_quota = settings.max_sms_limit - success_sms_count
+        current_month = datetime.now().strftime("%B")
+
+        if success_sms_count >= settings.max_sms_limit:
             raise AppException.BadRequestException(
-                error_message=f"SMS Limit reached for the month for {obj_data['user_id']}."
+                error_message=f"SmsLimitError(month='{current_month}', max_limit={settings.max_sms_limit}, "
+                      f"total_sent={success_sms_count}, remaining={remaining_sms_quota})"
         )
+        
         obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
-        if len(obj_data["recipients"]) > settings.max_sms_limit:
-            raise AppException.BadRequestException(
-                error_message=f"You can send SMS to a maximum of {settings.max_sms_limit} recipients"
-            )
+        if len(obj_data["recipients"]) > remaining_sms_quota:
+           raise AppException.BadRequestException(
+                error_message=f"SmsLimitError(month='{current_month}', max_limit={settings.max_sms_limit}, "
+                      f"total_sent={success_sms_count}, remaining={remaining_sms_quota})"
+        )
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
         obj_data["priority"] = f"{obj_data.get('priority')}_priority"
