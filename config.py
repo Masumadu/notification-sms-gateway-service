@@ -56,6 +56,8 @@ class BaseConfig(BaseSettings):
     kafka_subscription: str = ""
     kafka_security_protocol: str = "SASL_PLAINTEXT"
     kafka_sasl_mechanism: str = "SCRAM-SHA-512"
+    # sms limit
+    max_sms_limit: int = 10
 
     @property
     def SQLALCHEMY_DATABASE_URI(self):  # noqa
