@@ -69,3 +69,14 @@ def approve_sender_id(sender_id: uuid.UUID, request: Request):
     return sender_id_controller.approve_sender_id(
         auth_user=request.state.auth_user, obj_id=str(sender_id)
     )
+
+
+@sender_id_router.patch(
+    "/{sender_id}",
+    response_model=SenderIdSchema,
+    dependencies=[Depends(AuthorizeRequest())],
+)
+def deactivate_sender_id(sender_id: uuid.UUID, request: Request):
+    return sender_id_controller.deactivate_sender_id(
+        auth_user=request.state.auth_user, obj_id=str(sender_id)
+    )

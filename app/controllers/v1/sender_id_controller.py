@@ -73,3 +73,20 @@ class SenderIdController:
             value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
         )
         return sender_id
+    
+
+    def deactivate_sender_id(self, auth_user: dict, obj_id: str):
+        sender_id = self.sender_id_repository.update_by_id(
+            obj_id=obj_id,
+            obj_in={
+                "is_active": False,
+                "is_pending": False,
+                "updated_by": auth_user.get("id"),
+                "updated_at": datetime.utcnow(),
+            },
+        )
+        self.redis_service.set(
+            name=self.sms_cache.format(sender_id.user_id, sender_id.sender),
+            value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
+        )
+        return sender_id
