@@ -1,14 +1,15 @@
 import json
+from datetime import datetime
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 from quantum_notify_auth.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
 from quantum_notify_auth.exceptions import AppException, HTTPException
 from quantum_notify_auth.utils import (
+    generate_sms_limit_cache_key,
     load_in_batches,
     remove_duplicates,
     remove_none_fields,
-    generate_sms_limit_cache_key
 )
 
 from app.producer import KafkaPublisher
@@ -20,10 +21,9 @@ from app.repositories import (
 )
 from app.schema.v1 import SenderIdSchema
 from app.services import RedisService
+from config import settings
 
 from .sms_batch_controller import SmsBatchController
-from config import settings
-from datetime import datetime
 
 
 class SmsController:
@@ -50,24 +50,7 @@ class SmsController:
             user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
         obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
-        sms_limit_cache_key = generate_sms_limit_cache_key(obj_data["user_id"])
-        
-        success_sms_count = int(self.redis_service.get(sms_limit_cache_key) or 0)
-        remaining_sms_quota = settings.max_sms_limit - success_sms_count
-        current_month = datetime.now().strftime("%B")
-
-        if success_sms_count >= settings.max_sms_limit:
-            raise AppException.BadRequestException(
-                error_message=f"SmsLimitError(month='{current_month}', max_limit={settings.max_sms_limit}, "
-                      f"total_sent={success_sms_count}, remaining={remaining_sms_quota})"
-        )
-        
-        obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
-        if len(obj_data["recipients"]) > remaining_sms_quota:
-           raise AppException.BadRequestException(
-                error_message=f"SmsLimitError(month='{current_month}', max_limit={settings.max_sms_limit}, "
-                      f"total_sent={success_sms_count}, remaining={remaining_sms_quota})"
-        )
+        self.validate_sms_limit(obj_data)
         sms = self.create_sms_record(obj_data=obj_data)
         obj_data["sms_id"] = str(sms.id)
         obj_data["priority"] = f"{obj_data.get('priority')}_priority"
@@ -77,6 +60,21 @@ class SmsController:
         else:
             self.sms_batch_controller.create_sms_batch(obj_data=obj_data)
         return {"id": sms.id, "is_success": True}
+
+    def validate_sms_limit(self, obj_data: dict):
+        sms_limit_cache_key = generate_sms_limit_cache_key(obj_data["user_id"])
+        if success_sms_count := self.redis_service.get(sms_limit_cache_key):
+            success_sms_count = int(success_sms_count)
+            remaining_sms_quota = settings.max_sms_limit - success_sms_count
+            current_month = datetime.now().strftime("%B")
+            if (
+                success_sms_count >= settings.max_sms_limit
+                or len(obj_data["recipients"]) > remaining_sms_quota
+            ):  # noqa
+                raise AppException.BadRequestException(
+                    error_message=f"SmsLimitError(month='{current_month}', max_limit={settings.max_sms_limit} total_sent={success_sms_count}, remaining={remaining_sms_quota})"  # noqa
+                )
+        return obj_data
 
     def send_odoo_sms(self, auth_user: dict, obj_data: dict) -> dict:
         obj_data["odoo"] = True
