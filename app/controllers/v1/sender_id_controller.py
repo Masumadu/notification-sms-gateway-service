@@ -80,7 +80,6 @@ class SenderIdController:
             obj_id=obj_id,
             obj_in={
                 "is_active": False,
-                "is_pending": False,
                 "updated_by": auth_user.get("id"),
                 "updated_at": datetime.utcnow(),
             },
