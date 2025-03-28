@@ -61,7 +61,7 @@ def delete_sender_id(sender_id: uuid.UUID, request: Request):
 
 
 @sender_id_router.patch(
-    "/{sender_id}",
+    "/{sender_id}/approve",
     response_model=SenderIdSchema,
     dependencies=[Depends(AuthorizeRequest())],
 )
@@ -72,7 +72,7 @@ def approve_sender_id(sender_id: uuid.UUID, request: Request):
 
 
 @sender_id_router.patch(
-    "/{sender_id}",
+    "/{sender_id}/deactivate",
     response_model=SenderIdSchema,
     dependencies=[Depends(AuthorizeRequest())],
 )
