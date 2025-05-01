@@ -47,9 +47,6 @@ jobs:
           pip install poetry
           poetry --version
 
-      - name: Remove A Package from Poetry
-        run: poetry remove python-dateutil
-
       - name: Add Notification Auth & Dependencies
         run: |
           poetry add cryptography@^43.0.3 git+https://${{ secrets.TOKEN }}@github.com/Blueray-Automation/quantum-notification-auth.git
