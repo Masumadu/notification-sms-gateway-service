@@ -52,7 +52,7 @@ jobs:
 
       - name: Add Notification Auth & Dependencies
         run: |
-          poetry add cryptography@^43.0.3 git+https://${{ secrets.TOKEN }}@github.com/Blueray-Automation/quantum-notification-auth.git
+          poetry add python-dateutil@^2.9.0 cryptography@^43.0.3 git+https://${{ secrets.TOKEN }}@github.com/Blueray-Automation/quantum-notification-auth.git
 
       # - name: Install Dependencies
       #   run: poetry install --no-root
