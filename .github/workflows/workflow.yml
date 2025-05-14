@@ -54,7 +54,7 @@ jobs:
 
       - name: Add Notification Local Dependencies
         run: |
-          poetry add git+https://${{ secrets.TOKEN }}@github.com/Blueray-Automation/quantum-notification-auth.git
+          poetry add git+https://${{ secrets.TOKEN }}@github.com/Blueray-Automation/quantum-notification-auth.git@${{ github.ref_name }}
 
       - name: Run DB migrations
         run: poetry run python3 -m alembic upgrade head
