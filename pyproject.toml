@@ -23,9 +23,9 @@ isort = "^5.12.0"
 blinker = "^1.6.2"
 pytz = "^2023.3"
 passlib = {extras = ["bcrypt"], version = "^1.7.4"}
-cryptography = "43.0.3"
+cryptography = "44.0.3"
 requests = "2.32.3"
-jinja2 = "3.1.4"
+jinja2 = "3.1.6"
 pybreaker = "^1.0.2"
 tenacity = "^8.2.2"
 flower = "^2.0.0"
@@ -86,10 +86,6 @@ exclude = '''
 )/
 )
 '''
-
-# [[tool.poetry.source]]
-# name = "masumadu"
-# url = "https://test.pypi.org/simple/"
 
 [build-system]
 requires = ["poetry-core"]
