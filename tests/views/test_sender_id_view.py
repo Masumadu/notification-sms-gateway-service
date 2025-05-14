@@ -66,3 +66,18 @@ class TestSenderIdView(BaseTestCase):
         assert response_data
         assert response.status_code == 200
         assert isinstance(response_data, dict)
+
+    @pytest.mark.view
+    def test_deactivate_sender_id(self, mock_service_request, test_app):
+        with test_app as test_client:
+            mock_service_request.return_value = self.user_service_find_user(
+                user_id=str(self.sender_id_model.user_id)
+            )
+            response = test_client.patch(
+                f"{sender_id_base_url}/{self.sender_id_model.id}/deactivate",
+                headers=self.headers,
+            )
+        response_data = response.json()
+        assert response_data
+        assert response.status_code == 200
+        assert isinstance(response_data, dict)
