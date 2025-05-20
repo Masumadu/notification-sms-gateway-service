@@ -29,7 +29,7 @@ class SenderIdSchema(BaseModel):
 
 
 class AddSenderIdSchema(BaseModel):
-    sender: str = Field(max_length=20)
+    sender: str = Field(max_length=11)
     description: str = None
 
 
