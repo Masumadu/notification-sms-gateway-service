@@ -7,9 +7,8 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 from pydantic.functional_validators import BeforeValidator, field_validator
 from quantum_notify_auth.constants import SortOrderEnum
-from quantum_notify_auth.utils import format_phone_intl, is_gsm_7
+from quantum_notify_auth.utils import format_phone_intl, is_gsm_7 , validate_sms_character_limit
 from typing_extensions import Annotated
-from quantum_notify_auth.utils.validators import validate_sms_character_limit
 
 
 class SmsQuerySchema(BaseModel):
