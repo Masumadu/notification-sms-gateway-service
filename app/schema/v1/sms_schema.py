@@ -48,7 +48,7 @@ class SmsSchema(BaseModel):
 class SendSmsSchema(BaseModel):
     sender: str
     recipients: List[Annotated[str, BeforeValidator(format_phone_intl)]]
-    message: List[Annotated[str, BeforeValidator(validate_sms_character_limit)]]
+    message: Annotated[str, BeforeValidator(validate_sms_character_limit)]
     priority: Literal["low", "high"]
     tags: List[str] = None
     webhook_url: str = None
