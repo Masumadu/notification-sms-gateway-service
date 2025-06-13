@@ -63,3 +63,21 @@ class TestSmsSenderIdController(BaseTestCase):
                 obj_id=str(uuid.uuid4()),
             )
         assert not_found.value.status_code == 404
+
+    @pytest.mark.controller
+    def test_deactivate_sender_id(self, test_app):
+        result = self.sender_id_controller.deactivate_sender_id(
+            auth_user=self.mock_decode_token(self.sender_id_model.user_id),
+            obj_id=self.sender_id_model.id,
+        )
+        assert result
+        assert isinstance(result, SenderIdModel)
+
+    @pytest.mark.controller
+    def test_deactivate_sender_id_exc(self, test_app):
+        with pytest.raises(AppException.NotFoundException) as not_found:
+            self.sender_id_controller.deactivate_sender_id(
+                auth_user=self.mock_decode_token(self.sender_id_model.user_id),
+                obj_id=str(uuid.uuid4()),
+            )
+        assert not_found.value.status_code == 404
