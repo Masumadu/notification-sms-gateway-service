@@ -14,7 +14,7 @@ class SenderIdTestData:
             "created_at": "2023-07-11T09:11:23.805Z",
             "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "updated_at": "2023-07-11T09:11:23.805Z",
-            "is_deleted": True,
+            "is_deleted": False,
             "deleted_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "deleted_at": "2023-07-11T09:11:23.805Z",
         }
