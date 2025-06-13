@@ -7,7 +7,7 @@ class SenderIdTestData:
             "sender": "NewGas",
             "description": "string",
             "is_active": True,
-            "is_pending": True,
+            "is_pending": False,
             "approved_at": "2023-07-11T09:11:23.805Z",
             "approved_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
