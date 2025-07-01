@@ -24,6 +24,9 @@ class RedisGenericProvider(CacheServiceInterface):
     def delete(self, name: str):
         self.redis_conn.delete(name)
 
+    def get_client(self):
+        return self.redis_conn
+
 
 class RedisSentinelProvider(CacheServiceInterface):
     def __init__(self):
@@ -64,3 +67,11 @@ class RedisSentinelProvider(CacheServiceInterface):
             db=settings.redis_db,
         )
         master.delete(name)
+
+    def get_client(self):
+        return self.redis_conn.master_for(
+            self.master_name,
+            password=self.password,
+            socket_timeout=self.timeout,
+            db=settings.redis_db,
+        )
