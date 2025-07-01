@@ -73,7 +73,6 @@ class SenderIdController:
             value=SenderIdSchema.model_validate(sender_id).model_dump_json(),
         )
         return sender_id
-    
 
     def deactivate_sender_id(self, auth_user: dict, obj_id: str):
         sender_id = self.sender_id_repository.update_by_id(
