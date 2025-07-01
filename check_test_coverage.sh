@@ -3,7 +3,7 @@
 # Define the directory mappings as an associative array
 declare -A dir_mapping
 dir_mapping["api/api_v1/endpoints"]=100
-dir_mapping["controllers/v1"]=70
+dir_mapping["controllers/v1"]=100
 dir_mapping["models"]=100
 
 # Directories to check
