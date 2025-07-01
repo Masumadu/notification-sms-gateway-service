@@ -3,7 +3,7 @@ name: Test, SonarQube Scan, Build and Push Docker Image
 on:
   push:
     branches:
-     - game
+     - ci-test
 
 jobs:
   test:
