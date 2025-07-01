@@ -1,4 +1,6 @@
+import random
 import uuid
+from string import digits
 
 
 class SmsTestData:
@@ -22,6 +24,18 @@ class SmsTestData:
         return {
             "sender": sender,
             "recipients": ["0500228274"],
+            "tags": ["order"],
+            "priority": "low",
+            "message": "string",
+            "webhook_url": "https://example.com/webhook",
+        }
+
+    def send_sms_batch(self, sender: str):
+        return {
+            "sender": sender,
+            "recipients": [
+                "233" + "".join(random.choices(digits, k=7)) for _ in range(0, 600)
+            ],
             "tags": ["order"],
             "priority": "low",
             "message": "string",
