@@ -47,7 +47,7 @@ if __name__ == "__main__":
             sms_id = data.get("sms_id")
             total = len(data.get("recipients"))
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | received]"  # noqa
+                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Received]"  # noqa
             )
             obj_graph = pinject.new_object_graph(
                 modules=None,
@@ -63,13 +63,13 @@ if __name__ == "__main__":
             try:
                 sms_batch_controller.create_sms_batch(obj_data=data)
                 loguru_logger.info(
-                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | successful]\n"  # noqa
+                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Successful]\n"  # noqa
                 )
             except AppExceptionCase:
                 loguru_logger.error(
-                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | failed]"  # noqa
+                    f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Failed]"  # noqa
                 )
             consumer.commit()
             loguru_logger.info(
-                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | offset commit successful]"  # noqa
+                f"SmsRequest[{settings.app_name}({settings.app_env}) | Sms{sms_id, total} | Offset_Commit_Successful]"  # noqa
             )
