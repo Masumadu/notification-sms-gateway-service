@@ -15,3 +15,5 @@ class SmsBatchModel(Base, BaseModel):
     )
     total_recipients = sa.Column(sa.Integer, nullable=False)
     status = sa.Column(sa.String, nullable=True)
+    comment = sa.Column(sa.String, nullable=True)
+    error = sa.Column(sa.String, nullable=True)

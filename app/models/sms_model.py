@@ -23,3 +23,5 @@ class SmsModel(Base, BaseModel):
         sa.Boolean, nullable=False, default=False, server_default="False"
     )
     status = sa.Column(sa.String, nullable=True)
+    comment = sa.Column(sa.String, nullable=True)
+    error = sa.Column(sa.String, nullable=True)
