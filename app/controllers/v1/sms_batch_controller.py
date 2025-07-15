@@ -18,7 +18,7 @@ class SmsBatchController:
 
     # noinspection PyMethodMayBeStatic
     def create_sms_batch(self, obj_data: dict):
-        from app.tasks import publish_to_rabbitmq
+        from app.tasks import send_to_retry_queue
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
@@ -56,11 +56,16 @@ class SmsBatchController:
                 self.sms_batch_repository.update_by_id(
                     obj_id=result.id, obj_in={"status": "successful"}
                 )
-            except AppException.BadRequestException:
+            except AppException.BadRequestException as exc:
+                send_to_retry_queue(data=message)
                 self.sms_batch_repository.update_by_id(
-                    obj_id=result.id, obj_in={"status": "failed"}
+                    obj_id=result.id,
+                    obj_in={
+                        "status": "successful",
+                        "error": str(exc),
+                        "comment": "sent_to_retry_queue",
+                    },
                 )
-                publish_to_rabbitmq(data=message)
         self.sms_repository.update_by_id(
             obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
         )

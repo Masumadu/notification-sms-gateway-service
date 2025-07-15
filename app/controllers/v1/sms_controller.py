@@ -119,7 +119,7 @@ class SmsController:
         )
 
     def bulk_request(self, obj_data: dict):
-        from app.tasks import publish_to_rabbitmq
+        from app.tasks import send_to_retry_queue
 
         recipients = obj_data.get("recipients")
         kafka_topic = f"{obj_data.get('priority')}_request".upper()
@@ -140,7 +140,7 @@ class SmsController:
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, message)
             except AppException.BadRequestException:
-                publish_to_rabbitmq(data=message)
+                send_to_retry_queue(data=message)
         self.sms_repository.update_by_id(
             obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
         )
