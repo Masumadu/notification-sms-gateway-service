@@ -1,4 +1,4 @@
-from quantum_notify_auth.constants import SMS_BATCH_SIZE
+from quantum_notify_auth.constants import KAFKA_RECOVERY_QUEUE, SMS_BATCH_SIZE
 from quantum_notify_auth.exceptions import AppException
 from quantum_notify_auth.utils import load_in_batches
 
@@ -18,7 +18,7 @@ class SmsBatchController:
 
     # noinspection PyMethodMayBeStatic
     def create_sms_batch(self, obj_data: dict):
-        from app.tasks import send_to_retry_queue
+        from app.tasks import send_to_recovery_queue
 
         recipients = obj_data.get("recipients")
         user_id = obj_data.get("user_id")
@@ -57,7 +57,7 @@ class SmsBatchController:
                     obj_id=result.id, obj_in={"status": "successful"}
                 )
             except AppException.BadRequestException as exc:
-                send_to_retry_queue(data=message)
+                send_to_recovery_queue(data=message, queue=KAFKA_RECOVERY_QUEUE)
                 self.sms_batch_repository.update_by_id(
                     obj_id=result.id,
                     obj_in={

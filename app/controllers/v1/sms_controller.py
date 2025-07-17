@@ -3,7 +3,11 @@ from datetime import datetime
 
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from quantum_notify_auth.constants import SMS_BATCH_SIZE, SMS_REQUEST_SIZE
+from quantum_notify_auth.constants import (
+    KAFKA_RECOVERY_QUEUE,
+    SMS_BATCH_SIZE,
+    SMS_REQUEST_SIZE,
+)
 from quantum_notify_auth.exceptions import AppException, HTTPException
 from quantum_notify_auth.utils import (
     generate_sms_limit_cache_key,
@@ -119,7 +123,7 @@ class SmsController:
         )
 
     def bulk_request(self, obj_data: dict):
-        from app.tasks import send_to_retry_queue
+        from app.tasks import send_to_recovery_queue
 
         recipients = obj_data.get("recipients")
         kafka_topic = f"{obj_data.get('priority')}_request".upper()
@@ -140,7 +144,7 @@ class SmsController:
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, message)
             except AppException.BadRequestException:
-                send_to_retry_queue(data=message)
+                send_to_recovery_queue(data=message, queue=KAFKA_RECOVERY_QUEUE)
         self.sms_repository.update_by_id(
             obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
         )
