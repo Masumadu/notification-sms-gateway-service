@@ -90,4 +90,4 @@ class BaseTestCase(MockSideEffects):
         mocker.patch(
             "app.controllers.v1.sms_batch_controller.KafkaPublisher.publish_to_kafka"
         )
-        mocker.patch("app.tasks.send_to_retry_queue")
+        mocker.patch("app.tasks.send_to_recovery_queue")
