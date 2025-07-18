@@ -18,19 +18,18 @@ class RecipientModel(Base, BaseModel):
     @classmethod
     def bulk_insert(cls, batch_id: str, recipients: list, user_id: str, odoo=False):
         with get_db_session() as db_session:
-            db_session.bulk_insert_mappings(
-                RecipientModel,
-                [
-                    dict(
-                        phone=recipient.get("number") if odoo else recipient,
-                        batch_id=batch_id,
-                        created_by=user_id,
-                        updated_by=user_id,
-                    )
-                    for recipient in recipients
-                ],
-            )
+            mappings = [
+                dict(
+                    phone=recipient.get("number") if odoo else recipient,
+                    batch_id=batch_id,
+                    created_by=user_id,
+                    updated_by=user_id,
+                )
+                for recipient in recipients
+            ]
+            db_session.bulk_insert_mappings(cls, mappings, return_defaults=True)
             db_session.commit()
+        return mappings
 
     @property
     def sms(self):

@@ -16,6 +16,7 @@ from quantum_notify_auth.utils import (
     remove_none_fields,
 )
 
+from app.models import RecipientRequestModel
 from app.producer import KafkaPublisher
 from app.repositories import (
     RecipientRepository,
@@ -49,17 +50,20 @@ class SmsController:
         self.cache_key = "sms_{}_{}"
 
     def send_sms(self, auth_user: dict, obj_data: dict) -> dict:
-        obj_data["user_id"] = auth_user.get("id")
+        obj_data.update({"user_id": auth_user.get("id")})
         self.validate_sender(
             user_id=obj_data.get("user_id"), sender=obj_data.get("sender")
         )
-        obj_data["recipients"] = remove_duplicates(data=obj_data.get("recipients"))
+        obj_data.update(
+            {"recipients": remove_duplicates(data=obj_data.get("recipients"))}
+        )
         self.validate_sms_limit(obj_data)
         sms = self.create_sms_record(obj_data=obj_data)
-        obj_data["sms_id"] = str(sms.id)
-        obj_data["priority"] = f"{obj_data.get('priority')}_priority"
+        obj_data.update(
+            {"sms_id": str(sms.id), "priority": f"{obj_data.get('priority')}_priority"}
+        )
         if sms.total_recipients > SMS_BATCH_SIZE:
-            obj_data["priority"] = "bulk"
+            obj_data.update({"priority": "bulk"})
             self.bulk_request(obj_data=obj_data)
         else:
             self.sms_batch_controller.create_sms_batch(obj_data=obj_data)
@@ -81,7 +85,19 @@ class SmsController:
         return obj_data
 
     def send_odoo_sms(self, auth_user: dict, obj_data: dict) -> dict:
-        obj_data["odoo"] = True
+        recipients = obj_data.get("recipients")
+        request_ids = [r.get("uuid") for r in recipients]
+        processed_requests = set(
+            RecipientRequestModel.get_processed_request(request_ids)
+        )
+        unprocessed_requests = [
+            r for r in recipients if r.get("uuid") not in processed_requests
+        ]
+        if not unprocessed_requests:
+            raise AppException.ResourceExistException(
+                error_message=f"RequestAlreadyProcessed({recipients})"
+            )
+        obj_data.update({"recipients": unprocessed_requests, "odoo": True})
         return self.send_sms(auth_user, obj_data)
 
     def validate_sender(self, user_id: str, sender: str):
@@ -143,11 +159,19 @@ class SmsController:
             }
             try:
                 KafkaPublisher.publish_to_kafka(kafka_topic, message)
-            except AppException.BadRequestException:
+                self.sms_repository.update_by_id(
+                    obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
+                )
+            except AppException.BadRequestException as exc:
                 send_to_recovery_queue(data=message, queue=KAFKA_RECOVERY_QUEUE)
-        self.sms_repository.update_by_id(
-            obj_id=obj_data.get("sms_id"), obj_in={"status": "successful"}
-        )
+                self.sms_repository.update_by_id(
+                    obj_id=obj_data.get("sms_id"),
+                    obj_in={
+                        "status": "failed",
+                        "error": str(exc),
+                        "comment": "sent_to_recovery_queue",
+                    },
+                )
         return None
 
     def get_all_sms(
