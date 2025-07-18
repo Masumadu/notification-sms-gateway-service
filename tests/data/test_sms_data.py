@@ -42,10 +42,10 @@ class SmsTestData:
             "webhook_url": "https://example.com/webhook",
         }
 
-    def send_sms_odoo(self, sender: str):
+    def send_sms_odoo(self, sender: str, id_: str = None):
         return {
             "sender": sender,
-            "recipients": [{"uuid": str(uuid.uuid4()), "number": "0500228274"}],
+            "recipients": [{"uuid": id_ or str(uuid.uuid4()), "number": "0500228274"}],
             "tags": ["order"],
             "priority": "low",
             "message": "string",
@@ -74,6 +74,17 @@ class SmsTestData:
         }
 
     @property
+    def existing_sms_recipient_request(self):
+        return {
+            "id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "recipient_id": self.existing_sms_recipient.get("id"),
+            "request_id": str(uuid.uuid4()),
+            "is_processed": True,
+            "created_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "updated_by": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        }
+
+    @property
     def sms_batch(self):
         return {
             "sms_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
@@ -85,4 +96,19 @@ class SmsTestData:
             "webhook_url": "https://example.com/webhook",
             "user_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
             "trade_name": "newgas",
+        }
+
+    @property
+    def odoo_sms_batch(self):
+        return {
+            "sms_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "sender": "newgas",
+            "recipients": [{"number": "0500228274", "uuid": str(uuid.uuid4())}],
+            "tags": ["order"],
+            "priority": "high",
+            "message": "string",
+            "webhook_url": "https://example.com/webhook",
+            "user_id": "3fa85f64-5717-4562-b3fc-2c963f600fa6",
+            "trade_name": "newgas",
+            "odoo": True,
         }

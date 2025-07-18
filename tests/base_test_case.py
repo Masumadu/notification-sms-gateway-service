@@ -6,7 +6,13 @@ from quantum_notify_auth import constants
 
 from app.controllers.v1 import SenderIdController, SmsBatchController, SmsController
 from app.core.database import Base, engine, get_db_session
-from app.models import RecipientModel, SenderIdModel, SmsBatchModel, SmsModel
+from app.models import (
+    RecipientModel,
+    RecipientRequestModel,
+    SenderIdModel,
+    SmsBatchModel,
+    SmsModel,
+)
 from app.repositories import (
     RecipientRepository,
     SenderIdRepository,
@@ -47,6 +53,10 @@ class BaseTestCase(MockSideEffects):
             **self.sms_test_data.existing_sms_recipient
         )
         self.commit_data_model(self.sms_recipient_model)
+        self.sms_recipient_request_model = RecipientRequestModel(
+            **self.sms_test_data.existing_sms_recipient_request
+        )
+        self.commit_data_model(self.sms_recipient_request_model)
         self.sender_id_test_data = SenderIdTestData()
         self.sender_id_model = SenderIdModel(
             **self.sender_id_test_data.existing_sender_id

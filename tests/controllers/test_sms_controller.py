@@ -44,6 +44,20 @@ class TestSmsController(BaseTestCase):
         assert isinstance(result, dict)
 
     @pytest.mark.controller
+    def test_send_odoo_sms_duplication(self, test_app):
+        with pytest.raises(AppException.ResourceExistException) as duplicate_error:
+            self.sms_controller.send_odoo_sms(
+                auth_user=self.user_service_find_user(
+                    user_id=self.sms_model.user_id
+                ).json(),
+                obj_data=self.sms_test_data.send_sms_odoo(
+                    sender=self.sender_id_model.sender,
+                    id_=self.sms_recipient_request_model.request_id,
+                ),
+            )
+        assert duplicate_error.value.status_code == 409
+
+    @pytest.mark.controller
     def test_get_all_sms(self, test_app):
         result = self.sms_controller.get_all_sms(
             auth_user=self.mock_decode_token(self.sms_model.user_id),
