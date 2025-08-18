@@ -199,9 +199,7 @@ class SmsController:
 
     def get_sms_batches(self, sms_id: str, page_params: Params) -> paginate:
         return self.sms_batch_repository.find_all(
-            filter_param={"sms_id": sms_id},
-            paginate_data=True,
-            page_params=page_params,
+            filter_param={"sms_id": sms_id}, paginate_data=True, page_params=page_params
         )
 
     def get_sms_recipients(self, sms_id: str, page_params: Params) -> paginate:
@@ -212,9 +210,22 @@ class SmsController:
             page_params=page_params,
         )
 
-    def get_recipient_messages(self, phone: str, page_params: Params) -> paginate:
-        return self.recipient_repository.find_all(
-            filter_param={"phone": phone},
+    def get_recipient_messages(
+        self, phone: str, page_params: Params, query_params: dict
+    ) -> paginate:
+        return self.recipient_repository.advance_query(
+            keyword=query_params.get("keyword"),
+            date_filter={
+                "date": query_params.get("date"),
+                "min_date": query_params.get("min_date"),
+                "max_date": query_params.get("max_date"),
+                "column": query_params.get("date_column"),
+            },
+            sort_param={
+                "order": query_params.get("sort_order"),
+                "column": query_params.get("sort_by"),
+            },
+            filter_params={"phone": phone},
             paginate_data=True,
             page_params=page_params,
         )
