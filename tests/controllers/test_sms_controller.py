@@ -102,7 +102,7 @@ class TestSmsController(BaseTestCase):
     @pytest.mark.controller
     def test_get_recipient_message(self, test_app):
         result = self.sms_controller.get_recipient_messages(
-            phone=self.sms_recipient_model.phone, page_params=Params()
+            phone=self.sms_recipient_model.phone, page_params=Params(), query_params={}
         )
         assert result
         assert isinstance(result, Page)

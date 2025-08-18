@@ -113,5 +113,11 @@ def get_sms_recipients(sms_id: uuid.UUID, pagination: Params = Depends()):  # no
     response_model=Page[RecipientSmsSchema],
     dependencies=[Depends(AuthorizeRequest())],
 )
-def get_recipient_messages(phone: str, pagination: Params = Depends()):  # noqa
-    return sms_controller.get_recipient_messages(phone=phone, page_params=pagination)
+def get_recipient_messages(
+    phone: str,
+    query_params: SmsQuerySchema = Depends(),  # noqa
+    pagination: Params = Depends(),  # noqa
+):
+    return sms_controller.get_recipient_messages(
+        phone=phone, page_params=pagination, query_params=query_params.model_dump()
+    )
