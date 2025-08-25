@@ -24,9 +24,7 @@ class SmsBatchController:
         user_id = obj_data.get("user_id")
         kafka_topic = obj_data.get("priority").upper()
         batch_statuses = []
-        print(SMS_BATCH_SIZE)
         for batch in load_in_batches(data=recipients, size=SMS_BATCH_SIZE):
-            print("in here")
             result = self.sms_batch_repository.create(
                 obj_in={
                     "sms_id": obj_data.get("sms_id"),
